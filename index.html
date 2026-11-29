@@ -12,85 +12,127 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
+<link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>Calories</title>
 <style>
 /* ==========================================================================
-   Design tokens — Apple system colours (see ../apple-design.md)
+   Design tokens: ../design.md, Plumy's language, with Calories' own brand,
+   forest green, in the place of Plumy's yellow (design.md §2.4). The brand is
+   green, so it is also the success colour: on track, under target. One green.
+   The iPhone's Settings surfaces on a phone, the Mac's where a pointer and
+   room allow. Every colour below is a role; nothing further down is a literal.
    ========================================================================== */
+/* Plus Jakarta Sans, self-hosted so the installed app opens with no signal
+   (fonts/OFL.txt). One variable file per subset covers 400 to 700. */
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(fonts/plus-jakarta-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(fonts/plus-jakarta-sans-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
-  --bg:#f2f2f7; --card:#ffffff; --sheet:#f2f2f7; --raised:#ffffff;
-  --glass:rgba(249,249,249,.72); --bar:rgba(249,249,249,.82);
-  --f1:rgba(120,120,128,.2); --f2:rgba(120,120,128,.16);
-  --f3:rgba(118,118,128,.12); --f4:rgba(116,116,128,.08);
-  --lab:#000000; --lab2:rgba(60,60,67,.6); --lab3:rgba(60,60,67,.3);
-  --sep:rgba(60,60,67,.29);
-  --tint:#007aff; --tint-weak:rgba(0,122,255,.12); --on-tint:#ffffff;
-  --red:#ff3b30; --green:#34c759; --orange:#ff9500; --yellow:#ffcc00;
-  /* Apple's Increase Contrast red and green, for anything read as text. The
-     plain ones stay for fills, rings and bars. */
-  --red-text:#d70015; --green-text:#248a3d; --alert:rgba(249,249,249,.9); --tab-off:#8e8e93;
-  --pink:#ff2d55; --teal:#30b0c7; --indigo:#5856d6; --purple:#af52de;
-  --gold-weak:rgba(255,149,0,.12);
-  /* Source tags are 11 px, so they need 4.5:1: Increase Contrast's grey and
-     blue, on their own fills. */
-  --tag:rgba(60,60,67,.76); --tag-me:#0040dd; --tag-me-bg:rgba(0,122,255,.12);
-  /* macros: protein, carbs, fat */
+  --canvas:#f2f2f7; --card:#ffffff; --popover:#ffffff;
+  --fg:#18181b; --muted:#5f5f68; --faint:#a1a1aa;
+  --sep:color-mix(in srgb,#18181b 25%,transparent);
+  --fill:color-mix(in srgb,#18181b 6%,transparent); --fill-strong:color-mix(in srgb,#18181b 11%,transparent);
+  --track:color-mix(in srgb,#18181b 12%,transparent);
+  /* A grey group inside a sheet: --fill over the sheet, made opaque so a
+     swipe row's Delete cannot show through it. Pressed, ink 18%. */
+  --group:color-mix(in srgb,#18181b 6%,var(--popover)); --press-grey:color-mix(in srgb,#18181b 18%,transparent);
+  --row-hover:#e4f1e4; --row-press:#d3e7d3; --row-grey:color-mix(in srgb,#18181b 11%,#ffffff);
+  --primary:#218721; --primary-hover:#1e7c1e; --on-primary:#ffffff;
+  --brand-ink:#1c731c; --mark:#218721;
+  --chip-on:#e4f1e4; --chip-on-hover:#d3e7d3; --chip-on-ink:#18181b;
+  --wash:color-mix(in srgb,#218721 16%,transparent);
+  --link:#2563eb;
+  --danger:#dc2626; --danger-ink:#b91c1c; --danger-tint:#fdeaea;
+  --success:#218721; --success-ink:#1c731c; --success-tint:#e4f1e4;
+  --info-ink:#1d4ed8; --info-tint:#e8eefc; --warning:#f59e0b;
+  /* AI output is indigo, its only job: an estimate a model made. */
+  --ai-ink:#4f46e5; --ai-tint:color-mix(in srgb,#4f46e5 12%,#ffffff);
+  /* Macros are data, not decoration: one colour each, everywhere. */
   --pro:#ff2d55; --carb:#30b0c7; --fat:#ff9500;
-  --pop:0 10px 34px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.1);
-  --lift:0 -14px 50px rgba(0,0,0,.18);
-  --thumb:#ffffff; --thumb-sh:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI Variable Text","Segoe UI",sans-serif;
-  --ease:cubic-bezier(.32,.72,0,1);
-  --spring:cubic-bezier(.2,.9,.25,1.12);
+  /* The app icon's gradient, for the first-run logo. */
+  --logo-top:#2e9e2e; --logo-bottom:#1b6f1b;
+  /* The tab bar's height above the safe area, for what floats over it. */
+  --tabbar-h:54px;
+  --ring:#18181b; --ring-halo:color-mix(in srgb,#218721 50%,transparent);
+  --glass:color-mix(in srgb,#ffffff 80%,transparent);
+  --shadow-menu:0 16px 40px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.07);
+  --shadow-elevated:0 24px 60px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.07);
+  --shadow-chip:0 1px 3px rgba(0,0,0,.10); --thumb:#ffffff; --scrim:rgba(0,0,0,.32);
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-card:14.4px; --r-sm:9px; --r-field:10.8px; --r-panel:21.6px;
+  --ease-standard:cubic-bezier(.32,.72,0,1); --ease-out:cubic-bezier(.2,0,0,1); --ease-spring:cubic-bezier(.34,1.36,.64,1);
   color-scheme:light; box-sizing:border-box;
 }
+/* The Mac's Settings, where the sidebar would show (pointer and room): white page, grey box. */
+@media (min-width:750px) and (hover:hover) and (pointer:fine),(min-width:1201px){
+  :root{--canvas:#ffffff;--card:#f7f7f7;--sep:color-mix(in srgb,#18181b 5%,transparent);--row-grey:color-mix(in srgb,#18181b 11%,#f7f7f7)}
+}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#000000; --card:#1c1c1e; --sheet:#1c1c1e; --raised:#2c2c2e;
-  --glass:rgba(44,44,46,.74); --bar:rgba(22,22,24,.82);
-  --f1:rgba(120,120,128,.36); --f2:rgba(120,120,128,.32);
-  --f3:rgba(118,118,128,.24); --f4:rgba(116,116,128,.18);
-  --lab:#ffffff; --lab2:rgba(235,235,245,.6); --lab3:rgba(235,235,245,.3);
-  --sep:rgba(84,84,88,.65);
-  --tint:#0a84ff; --tint-weak:rgba(10,132,255,.22); --on-tint:#ffffff;
-  --red:#ff453a; --green:#30d158; --orange:#ff9f0a; --yellow:#ffd60a;
-  --red-text:#ff453a; --green-text:#30d158; --alert:rgba(44,44,46,.74);
-  --pink:#ff375f; --teal:#40cbe0; --indigo:#5e5ce6; --purple:#bf5af2;
-  --gold-weak:rgba(255,159,10,.18);
-  --tag:rgba(235,235,245,.7); --tag-me:#5eb0ff; --tag-me-bg:rgba(10,132,255,.16);
+  --canvas:#000000; --card:#1c1c1e; --popover:#2c2c2e;
+  --fg:#f5f5f7; --muted:#98989f; --faint:#636366;
+  --sep:color-mix(in srgb,#f5f5f7 13%,transparent);
+  --fill:color-mix(in srgb,#f5f5f7 14%,transparent); --fill-strong:color-mix(in srgb,#f5f5f7 20%,transparent);
+  --track:color-mix(in srgb,#f5f5f7 18%,transparent);
+  --group:color-mix(in srgb,#f5f5f7 14%,var(--popover)); --press-grey:color-mix(in srgb,#f5f5f7 26%,transparent);
+  --row-hover:#2c2c2e; --row-press:#3a3a3c; --row-grey:#2c2c2e;
+  --chip-on:#2c2c2e; --chip-on-hover:#3a3a3c; --chip-on-ink:#73b373;
+  --brand-ink:#73b373; --mark:#73b373; --ring-halo:color-mix(in srgb,#73b373 50%,transparent);
+  --wash:color-mix(in srgb,#f5f5f7 14%,transparent);
+  --link:#409cff;
+  --danger:#ff453a; --danger-ink:#ff6961; --danger-tint:color-mix(in srgb,#ff453a 18%,#1c1c1e);
+  --success:#218721; --success-ink:#73b373; --success-tint:color-mix(in srgb,#218721 22%,#1c1c1e);
+  --info-ink:#409cff; --info-tint:color-mix(in srgb,#0a84ff 18%,#1c1c1e); --warning:#ff9f0a;
+  --ai-ink:#a5b4fc; --ai-tint:color-mix(in srgb,#4f46e5 22%,#1c1c1e);
   --pro:#ff375f; --carb:#40cbe0; --fat:#ff9f0a;
-  --thumb:#636366; --thumb-sh:0 3px 8px rgba(0,0,0,.3);
-  --pop:0 10px 34px rgba(0,0,0,.5); --lift:0 -14px 50px rgba(0,0,0,.6);
-  color-scheme:dark;}}
+  --ring:#f5f5f7; --glass:color-mix(in srgb,#2c2c2e 80%,transparent);
+  --shadow-menu:0 16px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.28),0 0 0 .5px rgba(255,255,255,.12);
+  --shadow-elevated:0 24px 60px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.12);
+  --shadow-chip:0 1px 3px rgba(0,0,0,.40); --thumb:#636366; --scrim:rgba(0,0,0,.6); color-scheme:dark}}
+@media (prefers-color-scheme:dark) and (min-width:750px) and (hover:hover) and (pointer:fine),(prefers-color-scheme:dark) and (min-width:1201px){
+  :root:not([data-theme="light"]){--canvas:#1e1e1e;--card:#252525;--popover:#3a3a3c;--row-hover:#3a3a3c;--row-press:#48484a;--row-grey:#3a3a3c;--sep:color-mix(in srgb,#f5f5f7 5%,transparent);--glass:color-mix(in srgb,#3a3a3c 80%,transparent)}
+}
 :root[data-theme="dark"]{
-  --bg:#000000; --card:#1c1c1e; --sheet:#1c1c1e; --raised:#2c2c2e;
-  --glass:rgba(44,44,46,.74); --bar:rgba(22,22,24,.82);
-  --f1:rgba(120,120,128,.36); --f2:rgba(120,120,128,.32);
-  --f3:rgba(118,118,128,.24); --f4:rgba(116,116,128,.18);
-  --lab:#ffffff; --lab2:rgba(235,235,245,.6); --lab3:rgba(235,235,245,.3);
-  --sep:rgba(84,84,88,.65);
-  --tint:#0a84ff; --tint-weak:rgba(10,132,255,.22); --on-tint:#ffffff;
-  --red:#ff453a; --green:#30d158; --orange:#ff9f0a; --yellow:#ffd60a;
-  --red-text:#ff453a; --green-text:#30d158; --alert:rgba(44,44,46,.74);
-  --pink:#ff375f; --teal:#40cbe0; --indigo:#5e5ce6; --purple:#bf5af2;
-  --gold-weak:rgba(255,159,10,.18);
-  --tag:rgba(235,235,245,.7); --tag-me:#5eb0ff; --tag-me-bg:rgba(10,132,255,.16);
+  --canvas:#000000; --card:#1c1c1e; --popover:#2c2c2e;
+  --fg:#f5f5f7; --muted:#98989f; --faint:#636366;
+  --sep:color-mix(in srgb,#f5f5f7 13%,transparent);
+  --fill:color-mix(in srgb,#f5f5f7 14%,transparent); --fill-strong:color-mix(in srgb,#f5f5f7 20%,transparent);
+  --track:color-mix(in srgb,#f5f5f7 18%,transparent);
+  --group:color-mix(in srgb,#f5f5f7 14%,var(--popover)); --press-grey:color-mix(in srgb,#f5f5f7 26%,transparent);
+  --row-hover:#2c2c2e; --row-press:#3a3a3c; --row-grey:#2c2c2e;
+  --chip-on:#2c2c2e; --chip-on-hover:#3a3a3c; --chip-on-ink:#73b373;
+  --brand-ink:#73b373; --mark:#73b373; --ring-halo:color-mix(in srgb,#73b373 50%,transparent);
+  --wash:color-mix(in srgb,#f5f5f7 14%,transparent);
+  --link:#409cff;
+  --danger:#ff453a; --danger-ink:#ff6961; --danger-tint:color-mix(in srgb,#ff453a 18%,#1c1c1e);
+  --success:#218721; --success-ink:#73b373; --success-tint:color-mix(in srgb,#218721 22%,#1c1c1e);
+  --info-ink:#409cff; --info-tint:color-mix(in srgb,#0a84ff 18%,#1c1c1e); --warning:#ff9f0a;
+  --ai-ink:#a5b4fc; --ai-tint:color-mix(in srgb,#4f46e5 22%,#1c1c1e);
   --pro:#ff375f; --carb:#40cbe0; --fat:#ff9f0a;
-  --thumb:#636366; --thumb-sh:0 3px 8px rgba(0,0,0,.3);
-  --pop:0 10px 34px rgba(0,0,0,.5); --lift:0 -14px 50px rgba(0,0,0,.6);
-  color-scheme:dark;}
+  --ring:#f5f5f7; --glass:color-mix(in srgb,#2c2c2e 80%,transparent);
+  --shadow-menu:0 16px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.28),0 0 0 .5px rgba(255,255,255,.12);
+  --shadow-elevated:0 24px 60px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.12);
+  --shadow-chip:0 1px 3px rgba(0,0,0,.40); --thumb:#636366; --scrim:rgba(0,0,0,.6); color-scheme:dark}
+@media (min-width:750px) and (hover:hover) and (pointer:fine),(min-width:1201px){
+  :root[data-theme="dark"]{--canvas:#1e1e1e;--card:#252525;--popover:#3a3a3c;--row-hover:#3a3a3c;--row-press:#48484a;--row-grey:#3a3a3c;--sep:color-mix(in srgb,#f5f5f7 5%,transparent);--glass:color-mix(in srgb,#3a3a3c 80%,transparent)}
+}
 /* Increase Contrast. Plain :root, so the dark blocks above still win there. */
-@media (prefers-contrast:more){:root{--lab2:rgba(60,60,67,.76);--tint:#0040dd;--tint-weak:rgba(0,64,221,.12)}}
+@media (prefers-contrast:more){:root{--muted:#3f3f46}}
 
 /* ==========================================================================
    Base
    ========================================================================== */
 *,*::before,*::after{box-sizing:inherit}
+/* The slim bar on a transparent track. The gutter is reserved only where a
+   scrollbar takes up layout; touch platforms overlay theirs. */
 html{height:100%;-webkit-text-size-adjust:100%;
-  scrollbar-width:thin;scrollbar-color:var(--f1) transparent}
-/* Only where a scrollbar takes up layout; touch platforms overlay theirs. */
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent}
 @media (pointer:fine){html{scrollbar-gutter:stable}}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--lab);
-  font:400 17px/1.29 var(--sans);letter-spacing:-.026em;
+/* 13px is the page's default (subheadline); rows, values and anything typed are 15. */
+body{margin:0;min-height:100%;background:var(--canvas);color:var(--fg);
+  font:400 13px/1.4 var(--sans);
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
   overscroll-behavior-y:none}
 body.locked{overflow:hidden}
@@ -107,112 +149,137 @@ main,#ui,#gate,.sheet-body,.menu,.wheel,.wheel *{touch-action:manipulation}
 button{cursor:pointer;-webkit-appearance:none;appearance:none;border:0;background:none;padding:0}
 input{-webkit-appearance:none;appearance:none;border-radius:0}
 :focus{outline:none}
-:focus-visible{outline:2.5px solid var(--tint);outline-offset:2px}
-/* A focused text field shows only the caret, as UITextField does. */
-input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
-/* Rows flush inside a clipping container draw the ring inward. */
-.alert :focus-visible,.menu :focus-visible,.card .cell:focus-visible,.card .fr:focus-visible,.card .surah:focus-visible,.pm button:focus-visible{outline-offset:-3px}
-.alert:focus,.alert:focus-visible{outline:none}
-.sheet:focus,.menu:focus{outline:none}
-input[type=search]::-webkit-search-cancel-button,
-input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
-.hidden{display:none!important}
+/* The focus ring is the keyboard's alone: an ink outline with the brand halo
+   outside it. A text field instead rings in the brand on any focus. */
+:focus-visible{outline:2px solid var(--ring);outline-offset:0;box-shadow:0 0 0 5px var(--ring-halo)}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box-shadow:none}
+/* Rows sit flush in a clipping card: the ring goes inside them, halo-less. */
+.card .cell:focus-visible,.card .fr:focus-visible{outline-offset:-2px;box-shadow:none}
+.alert:focus,.alert:focus-visible,.sheet:focus,.sheet:focus-visible,.menu:focus,.menu:focus-visible{outline:none;box-shadow:var(--shadow-elevated)}
+.menu:focus,.menu:focus-visible{box-shadow:var(--shadow-menu)}
+.hidden,[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg{display:block;flex:none}
 .num{font-variant-numeric:tabular-nums}
 
 /* ==========================================================================
-   Navigation bar + large title
+   Navigation bar + large title (design.md §10). The glass arrives the moment
+   the title starts tucking under; blur(0px), not none, so it can animate.
    ========================================================================== */
 .navbar{position:fixed;top:0;left:0;right:0;z-index:40;padding-top:env(safe-area-inset-top,0px);
   -webkit-backdrop-filter:blur(0px) saturate(100%);backdrop-filter:blur(0px) saturate(100%);
   background:transparent;
-  transition:background .24s linear,-webkit-backdrop-filter .24s linear,backdrop-filter .24s linear}
-.navbar.material{background:var(--bar);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+  transition:background-color .3s var(--ease-out),-webkit-backdrop-filter .3s var(--ease-out),backdrop-filter .3s var(--ease-out)}
+.navbar.material{background:var(--glass);
+  -webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8)}
 .navbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;
-  background:var(--sep);opacity:0;transition:opacity .24s linear}
+  background:var(--sep);opacity:0;transition:opacity .3s var(--ease-out)}
 .navbar.material::after{opacity:1}
 .navbar .in{position:relative;height:44px;max-width:560px;margin:0 auto;padding:0 10px;
   display:flex;align-items:center;justify-content:center}
-.navbar .nt{font-size:17px;font-weight:600;letter-spacing:-.026em;
-  opacity:0;transform:translateY(7px);transition:opacity .2s ease,transform .2s ease}
+.navbar .nt{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;
+  opacity:0;transform:translateY(7px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 .navbar.titled .nt{opacity:1;transform:none}
 
 main{max-width:560px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 52px) 16px calc(env(safe-area-inset-bottom,0px) + 112px)}
+  padding:calc(env(safe-area-inset-top,0px) + 52px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 112px) max(16px,env(safe-area-inset-left,0px))}
 .big{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 4px 16px}
-.big h1{font-size:34px;line-height:1.2;font-weight:700;letter-spacing:.011em;margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",var(--sans);
+/* The ellipsis needs overflow:hidden, and at line-height 1.1 that would cut
+   the descenders: the box reaches past the line, the margins take it back. */
+.big h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.032em;margin:-.1em 0 -.16em;padding:.1em 0 .16em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.sync{font-size:13px;letter-spacing:-.006em;color:var(--lab2);padding-bottom:7px;display:flex;align-items:center;gap:5px;flex:none}
-.sync i{width:7px;height:7px;border-radius:50%;background:var(--lab3)}
+.sync{font-size:13px;color:var(--muted);padding-bottom:4px;display:flex;align-items:center;gap:6px;flex:none}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
 
 /* ==========================================================================
-   Grouped list
+   Grouped lists: Settings' inset groups. A card is a fill a step off the
+   page, no edge and no shadow; rows tint, never move.
    ========================================================================== */
 .shdr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
-  margin:26px 20px 7px;font-size:13px;line-height:1.3;letter-spacing:-.006em;min-height:17px}
-.shdr .t{color:var(--lab2);text-transform:uppercase;letter-spacing:.045em}
+  margin:24px 0 8px;padding:0 0 0 16px;font-size:13px;line-height:1.4;min-height:18px}
+.shdr .t{font-weight:600;color:var(--muted)}
 .shdr h2{margin:0;font:inherit}
-.shdr .x{color:var(--lab2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.shdr button.x{display:flex;align-items:center;gap:6px;color:var(--lab2);margin:-16px -12px -6px 0;padding:16px 12px 6px}
-.shdr button.x .dots{color:var(--tint)}
-.shdr button.x:active{opacity:.4}
-.foot{font-size:13px;line-height:1.38;letter-spacing:-.006em;color:var(--lab2);margin:7px 20px 0}
-.foot.under-btn{margin:-4px 20px 14px}
-.note{font-size:13px;line-height:1.42;letter-spacing:-.006em;color:var(--lab);background:var(--gold-weak);
-  border-radius:10px;padding:12px 14px;margin:12px 0 0}
+.shdr .x{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* A header's own control is a gray chip; its hit area reaches 44px tall. */
+.shdr button.x{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
+  margin:-8px 0 -4px;border-radius:999px;background:var(--fill);color:var(--fg);font-weight:500;
+  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
+.shdr button.x::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+.shdr button.x svg{color:var(--muted)}
+@media (hover:hover){.shdr button.x:hover{background:var(--fill-strong)}}
+.shdr button.x:active{transform:scale(.97)}
+.foot{font-size:13px;line-height:1.4;color:var(--muted);margin:8px 16px 0}
+.foot.under-btn{margin:-2px 16px 14px}
+.note{font-size:13px;line-height:1.4;color:var(--fg);background:var(--wash);
+  border-radius:var(--r-field);padding:12px 14px;margin:12px 0 0}
 .note b{font-weight:600}
-.err{color:var(--red-text)}
-.card{background:var(--card);border-radius:12px;overflow:hidden}
-.sheet .card,.sheet .tile{background:var(--raised)}
+.err{color:var(--danger-ink)}
+.card{background:var(--card);border-radius:var(--r-card);overflow:hidden}
+.sheet .card,.sheet .tile{background:var(--group)}
 .cell{display:flex;align-items:center;gap:12px;min-height:46px;padding:9px 16px;
-  position:relative;width:100%;text-align:left}
+  position:relative;width:100%;text-align:left;font-size:15px;line-height:1.35}
 .cell+.cell::before,.cell+.sw::before,.sw+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;
-  border-top:.5px solid var(--sep);z-index:2}
+  border-top:1px solid var(--sep);z-index:2}
 .cell.block{display:block}
 /* Under heavy page zoom a row stacks rather than crushing its field to 0. */
 @media (max-width:300px){.cell{flex-wrap:wrap}.shdr{flex-wrap:wrap}.shdr button.x{margin-left:auto}}
-.cl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cv{color:var(--lab2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-/* As in an iOS value1 cell, the detail gives way before the label does. */
+.cl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;letter-spacing:-.01em}
+.cv{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+/* As in Settings, the detail gives way before the label does. */
 #v-me .cl{flex:1 0 auto}
 #v-me .cv{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.keyline{display:block;width:100%;color:var(--lab2);word-break:break-all;
-  font:500 13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;
+/* 40 hex characters, selectable in one tap. Hex has no 0/O or 1/l to confuse,
+   so the one typeface reads it; tabular figures keep the columns. */
+.keyline{display:block;width:100%;color:var(--muted);word-break:break-all;
+  font:500 13px/1.55 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.04em;
   -webkit-user-select:all;user-select:all}
-.sub{font-size:15px;letter-spacing:-.016em;color:var(--lab2)}
-button.cell:active,.tap:active{background:var(--f4)}
-.chev{color:var(--lab3);margin-right:-2px}
-.empty{color:var(--lab2);padding:14px 16px;margin:0;font-size:15px;letter-spacing:-.016em}
-.tintc{color:var(--tint)}
-.addrow{color:var(--tint);gap:10px}
-.addrow svg{color:var(--tint)}
-.cin{flex:1;min-width:3em;border:0;background:none;text-align:right;font-size:17px;letter-spacing:-.026em;
-  color:var(--lab);font-variant-numeric:tabular-nums;padding:0}
-.cin::placeholder{color:var(--lab3)}
+/* A pressable row on the page answers in the brand tint; inside a sheet's
+   grey group, in the grey's two depths. Never green inside a grey group. */
+@media (hover:hover){button.cell:hover,button.fr:hover{background:var(--row-hover)}
+  .sheet button.cell:hover,.sheet button.fr:hover{background:var(--fill-strong)}}
+button.cell:active,button.fr:active{background:var(--row-press)}
+.sheet button.cell:active,.sheet button.fr:active{background:var(--press-grey)}
+.chev{color:var(--faint);margin-right:-4px}
+.ud{color:var(--muted)}
+.empty{color:var(--muted);padding:14px 16px;margin:0;font-size:15px;line-height:1.5}
+/* An empty card: a glyph, a title, and at most one sentence (design.md §7.11). */
+.empty-st{display:flex;flex-direction:column;align-items:center;gap:6px;padding:32px 24px;text-align:center}
+.empty-st svg{color:var(--muted);margin-bottom:4px}
+.empty-st b{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em}
+.empty-st span{font-size:13px;line-height:1.4;color:var(--muted);max-width:320px}
+/* An action named in a row (Add, Export backup): ink, a weight up. The brand
+   is a fill or a mark, never body text. */
+.tintc{color:var(--fg);font-weight:500}
+.addrow svg{color:var(--fg)}
+/* A row's own value field, inline as in Settings: body size, the caret only.
+   16px wherever iOS would otherwise zoom into it. */
+.cin{flex:1;min-width:3em;border:0;background:none;text-align:right;font-size:15px;line-height:1.35;
+  color:var(--fg);font-variant-numeric:tabular-nums;padding:0}
+.cin::placeholder{color:var(--faint)}
 .cin.left{text-align:left}
 /* Read-only values in the secondary colour. opacity:1 undoes iOS's own
    faded disabled field, which in dark is dimmer than its unit. */
-.cin:disabled{color:var(--lab2);-webkit-text-fill-color:var(--lab2);opacity:1}
-/* Wide enough for "kcal", the widest unit, so the values in a card end on one
-   edge. No tracking of its own: it inherits the value's. */
-.unit{color:var(--lab2);font-size:17px;flex:none;text-align:left;min-width:2.2em}
+.cin:disabled{color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:1}
+/* Wide enough for "kcal", the widest unit, so the values in a card end on one edge. */
+.unit{color:var(--muted);font-size:15px;flex:none;text-align:left;min-width:2.2em}
 
 /* ==========================================================================
    Date navigator
    ========================================================================== */
-.datenav{display:flex;align-items:center;gap:4px;padding:5px 6px}
-.arrow{width:46px;height:46px;border-radius:50%;color:var(--tint);
-  display:flex;align-items:center;justify-content:center;transition:background .15s,opacity .15s}
-.arrow:active:not(:disabled){background:var(--f4)}
-.arrow:disabled{color:var(--lab3)}
-.dlabel{flex:1;min-width:0;align-self:stretch;text-align:center;border-radius:10px;padding:8px 4px;
-  display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
-.dlabel:active{background:var(--f4)}
-.dlabel span{font-size:17px;font-weight:600;letter-spacing:-.026em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dlabel svg{color:var(--tint)}
+.datenav{display:flex;align-items:center;gap:6px;padding:6px 8px}
+.arrow{position:relative;width:36px;height:36px;flex:none;border-radius:50%;background:var(--fill);color:var(--fg);
+  display:flex;align-items:center;justify-content:center;
+  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
+.arrow::after{content:"";position:absolute;inset:-4px}
+@media (hover:hover){.arrow:hover:not(:disabled){background:var(--fill-strong)}}
+.arrow:active:not(:disabled){transform:scale(.97)}
+.arrow:disabled{opacity:.4;cursor:default}
+.dlabel{flex:1;min-width:0;align-self:stretch;text-align:center;border-radius:999px;padding:6px 4px;
+  display:flex;align-items:center;justify-content:center;gap:7px;transition:background-color .16s var(--ease-out)}
+@media (hover:hover){.dlabel:hover{background:var(--fill)}}
+.dlabel:active{background:var(--fill)}
+.dlabel span{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlabel svg{color:var(--muted)}
 
 /* ==========================================================================
    Day summary: ring + macros
@@ -220,139 +287,159 @@ button.cell:active,.tap:active{background:var(--f4)}
 .sum{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:16px 16px 6px}
 .ring{position:relative;width:104px;height:104px;flex:none}
 .ring svg{width:104px;height:104px;transform:rotate(-90deg)}
-.ring .trk{stroke:var(--f3)}
-.ring .val{stroke:var(--green);transition:stroke-dashoffset .6s var(--ease),stroke .2s}
-.ring.over .val{stroke:var(--red)}
+.ring .trk{stroke:var(--track)}
+.ring .val{stroke:var(--primary);transition:stroke-dashoffset .6s var(--ease-standard),stroke .2s var(--ease-out)}
+.ring.over .val{stroke:var(--danger)}
 .ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .mid b{font-size:22px;font-weight:700;letter-spacing:-.012em;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
-.ring .mid span{font-size:12px;color:var(--lab2);letter-spacing:0}
+.ring .mid b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ring .mid span{font-size:12px;line-height:1.4;color:var(--muted)}
 .sum-r{flex:1;min-width:110px;display:grid;gap:9px}
-.kv{display:flex;justify-content:space-between;gap:8px;font-size:15px;letter-spacing:-.016em}
-.kv span{color:var(--lab2)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:1.35}
+.kv span{color:var(--muted)}
 .kv b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .macros{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:12px;padding:10px 16px 16px}
 .mac{min-width:0}
-.mac .ml{display:flex;justify-content:space-between;gap:4px;font-size:13px;letter-spacing:-.006em;color:var(--lab2)}
-.mac .mv{font-size:15px;font-weight:600;letter-spacing:-.016em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px}
-.mac .mv small{font-size:13px;font-weight:400;color:var(--lab2);letter-spacing:-.006em}
-.bar{height:6px;border-radius:3px;background:var(--f3);overflow:hidden;margin-top:5px}
-.bar span{display:block;height:100%;border-radius:3px;transition:width .5s var(--ease)}
+.mac .ml{display:flex;justify-content:space-between;gap:4px;font-size:13px;color:var(--muted)}
+.mac .mv{font-size:15px;line-height:1.35;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px}
+.mac .mv small{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+.bar{height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;border-radius:999px;transition:width .5s var(--ease-standard)}
 .bar.over span{opacity:.55}
 
 /* ==========================================================================
    Food rows
    ========================================================================== */
 .fr{display:flex;align-items:center;gap:12px;min-height:56px;padding:9px 16px;width:100%;text-align:left;position:relative}
-button.fr:active{background:var(--f4)}
-.fr+.fr::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.fr+.fr::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
 .ft{flex:1;min-width:0}
-.fn{display:block;font-size:17px;letter-spacing:-.026em;line-height:1.25;
+.fn{display:block;font-size:15px;line-height:1.35;font-weight:500;letter-spacing:-.01em;
   overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
-.fs{display:block;font-size:13px;letter-spacing:-.006em;color:var(--lab2);margin-top:2px;
+.fs{display:block;font-size:13px;line-height:1.4;color:var(--muted);margin-top:2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fk{flex:none;font-size:17px;letter-spacing:-.026em;font-variant-numeric:tabular-nums;color:var(--lab);text-align:right;white-space:nowrap}
-.fk small{display:block;font-size:12px;color:var(--lab2);letter-spacing:0}
-.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;padding:1px 5px;border-radius:4px;
-  background:var(--f3);color:var(--tag);margin-right:5px;vertical-align:1px}
-.tag.me{background:var(--tag-me-bg);color:var(--tag-me)}
+.fk{flex:none;font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums;color:var(--fg);text-align:right;white-space:nowrap}
+.fk small{display:block;font-size:12px;line-height:1.4;color:var(--muted)}
+/* Where a row's numbers come from, as a badge (design.md §7.4): neutral, the
+   person's own food in the brand, a model's estimate in AI's indigo. */
+.tag{display:inline-block;font-size:11px;line-height:1.33;font-weight:500;letter-spacing:.01em;padding:1px 7px;border-radius:999px;
+  background:var(--fill);color:var(--muted);margin-right:6px;vertical-align:1px}
+.tag.me{background:var(--chip-on);color:var(--brand-ink)}
+.tag.est{background:var(--ai-tint);color:var(--ai-ink)}
 
 /* ==========================================================================
-   Segmented control
+   Segmented control: a pill trough, the chosen segment on a white thumb that
+   glides between them.
    ========================================================================== */
-.seg{position:relative;display:flex;background:var(--f3);border-radius:9px;padding:2px;
-  width:100%;isolation:isolate}
-.seg .thumb{position:absolute;top:2px;bottom:2px;left:2px;width:0;border-radius:7px;
-  background:var(--thumb);box-shadow:var(--thumb-sh);z-index:0;opacity:0;
-  transition:transform .26s var(--spring),width .26s var(--spring),opacity .16s,background .2s}
+.seg{position:relative;display:flex;align-items:stretch;background:var(--track);border-radius:999px;padding:3px;
+  width:100%;height:32px;isolation:isolate}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;
+  background:var(--thumb);box-shadow:var(--shadow-chip);z-index:0;opacity:0;
+  transition:transform .4s var(--ease-standard),width .4s var(--ease-standard),opacity .16s var(--ease-out)}
 .seg.on .thumb{opacity:1}
-.seg button{position:relative;z-index:1;flex:1;min-width:0;border-radius:7px;padding:6px 3px;
-  font-size:13px;font-weight:500;letter-spacing:-.006em;color:var(--lab);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s,transform .12s}
-.seg button:active{transform:scale(.95)}
-/* The divider sits inside its own button, so overflow:hidden cannot clip it. */
-.seg button::after{content:"";position:absolute;left:0;top:5px;bottom:5px;width:1px;
-  background:var(--sep);opacity:0;transition:opacity .2s}
-.seg button:not(:first-of-type)::after{opacity:1}
-.seg button[aria-pressed="true"]::after,
-.seg button[aria-pressed="true"]+button::after{opacity:0}
-.seg button[aria-pressed="true"]{font-weight:600}
+.seg button{position:relative;z-index:1;flex:1;min-width:0;border-radius:999px;padding:0 6px;
+  font-size:13px;line-height:1.4;font-weight:500;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .16s var(--ease-out),transform .1s var(--ease-out)}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed="true"]{color:var(--fg);font-weight:600}
 .segwrap{padding:10px 16px}
 
 /* ==========================================================================
    Tiles, charts
    ========================================================================== */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--card);border-radius:12px;padding:12px 14px;min-width:0}
-.tile span{display:block;font-size:13px;letter-spacing:-.006em;color:var(--lab2);margin-bottom:3px;
+.tile{background:var(--card);border-radius:var(--r-card);padding:12px 14px;min-width:0}
+.tile span{display:block;font-size:13px;color:var(--muted);margin-bottom:3px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile b{font-size:22px;font-weight:600;letter-spacing:-.012em;font-variant-numeric:tabular-nums;
-  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile b small{font-size:15px;font-weight:500;color:var(--lab2);letter-spacing:-.016em}
-.tile small.s{display:block;font-size:13px;letter-spacing:-.006em;color:var(--lab2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.04em 0 .08em;margin:-.04em 0 -.08em}
+.tile b small{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.tile small.s{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chart{padding:14px 12px 10px}
 .chart svg{width:100%;height:auto;overflow:visible}
 .chart .gl{stroke:var(--sep);stroke-width:.5}
-.chart .ax{fill:var(--lab2);font-size:11px;letter-spacing:.006em;font-family:var(--sans)}
-.chart .tl{stroke:var(--tint);stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
-.chart .pt{fill:var(--card);stroke:var(--tint);stroke-width:1.6}
-.chart .bq{fill:var(--green)}
-.chart .bq.o{fill:var(--red)}
-.chart .tg{stroke:var(--lab2);stroke-width:1.2;stroke-dasharray:4 4}
+.chart .ax{fill:var(--muted);font-size:11px;font-family:var(--sans)}
+.chart .tl{stroke:var(--primary);stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.chart .pt{fill:var(--card);stroke:var(--primary);stroke-width:1.6}
+.chart .bq{fill:var(--primary)}
+.chart .bq.o{fill:var(--danger)}
+.chart .tg{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4}
 .chart-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px 0}
-.chart-cap b{font-size:22px;font-weight:600;letter-spacing:-.012em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chart-cap span{font-size:13px;letter-spacing:-.006em;color:var(--lab2);text-align:right}
-.legend{display:flex;gap:14px;padding:0 16px 12px;font-size:12px;letter-spacing:0;color:var(--lab2)}
+.chart-cap b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart-cap span{font-size:13px;color:var(--muted);text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 12px;font-size:11px;line-height:1.33;letter-spacing:.01em;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
 /* ==========================================================================
-   Search field
+   Search: the one search box, a pill with its own clear button
    ========================================================================== */
-.search{position:relative;display:flex;align-items:center;gap:7px;height:36px;
-  background:var(--f3);border-radius:10px;padding:0 9px;color:var(--lab2)}
-.search input{flex:1;min-width:0;border:0;background:none;font-size:17px;letter-spacing:-.026em;height:100%;padding:0}
-.search input::placeholder{color:var(--lab2)}
-.search .clr{width:36px;height:36px;margin-right:-7px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;color:var(--lab2);flex:none}
+.search{position:relative;display:flex;align-items:center;height:36px;max-width:420px;
+  background:var(--fill);border-radius:999px;color:var(--muted)}
+.search>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.search input{flex:1;min-width:0;width:100%;height:100%;border:0;background:none;border-radius:999px;
+  padding:0 38px;font-size:15px;font-weight:500;color:var(--fg);outline:none}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{box-shadow:0 0 0 2px var(--mark)}
+.search .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;
+  background:var(--fill-strong);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.search .clr::after{content:"";position:absolute;inset:-11px}
+.search .clr svg{stroke-width:2.5}
 
 /* ==========================================================================
-   Buttons
+   Buttons: four looks and no fifth (design.md §7.1). Capsules, no shadow; a
+   press is a scale. brand: the one primary action. gray: every secondary and
+   every cancel. ghost: text-like. red: destructive.
    ========================================================================== */
-.btn{display:block;width:100%;border-radius:12px;background:var(--tint);color:var(--on-tint);
-  font-size:17px;font-weight:600;letter-spacing:-.026em;padding:15px;margin-top:14px;
-  transition:transform .12s,opacity .12s;text-align:center}
-.btn:active:not(:disabled){transform:scale(.98);opacity:.85}
-.btn:disabled{background:var(--f3);color:var(--lab3);cursor:default}
-.btn.ghost{background:var(--f3);color:var(--tint);margin-top:9px}
-.btn.danger{background:var(--f3);color:var(--red-text);margin-top:9px}
-.btn.link{background:none;color:var(--tint);font-weight:400;padding:12px;margin-top:4px}
-.btn.link:disabled{color:var(--lab3)}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:36px;margin-top:14px;padding:0 22px;
+  border-radius:999px;background:var(--primary);color:var(--on-primary);
+  font-size:15px;line-height:1;font-weight:600;letter-spacing:-.015em;white-space:nowrap;text-align:center;
+  transition:background-color .16s var(--ease-out),color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
+.btn+.btn{margin-top:8px}
+@media (hover:hover){.btn:hover:not(:disabled){background:var(--primary-hover)}}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.gray{background:var(--fill);color:var(--fg)}
+@media (hover:hover){.btn.gray:hover:not(:disabled){background:var(--fill-strong)}}
+.btn.ghost{background:none;color:var(--muted)}
+@media (hover:hover){.btn.ghost:hover:not(:disabled){background:none;color:var(--fg)}}
+.btn.red{background:var(--danger);color:#fff}
+@media (hover:hover){.btn.red:hover:not(:disabled){background:var(--danger-ink)}}
+.btn span{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+/* Text-like: a destructive action at the foot of a sheet. */
+.btn-text{height:36px;padding:0 4px;font:600 15px/1 var(--sans);letter-spacing:-.015em;color:var(--link);white-space:nowrap}
+.btn-text.danger{color:var(--danger-ink)}
+@media (hover:hover){.btn-text:hover{text-decoration:underline}}
+/* Quick actions at the top of Add food: tiles on the sheet. */
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 2px}
 .acts.two{grid-template-columns:1fr 1fr}
-.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 4px 10px;border-radius:12px;
-  background:var(--raised);color:var(--tint);font-size:13px;font-weight:500;letter-spacing:-.006em;
-  transition:transform .12s,background .12s}
-.act:active{transform:scale(.96);background:var(--f3)}
-.act span{color:var(--lab);white-space:nowrap}
-/* Four tiles still fit "Quick add" whole at 320. */
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:var(--r-card);
+  background:var(--group);color:var(--fg);font-size:13px;line-height:1.4;font-weight:500;
+  transition:transform .1s var(--ease-out),background-color .16s var(--ease-out)}
+@media (hover:hover){.act:hover{background:var(--press-grey)}}
+.act:active{transform:scale(.97)}
+.act span{white-space:nowrap}
+/* Four tiles still fit "Quick add" whole at 320: a narrow phone gives its
+   sheets the page's 16px gutter and the tiles their whole width (after the
+   sheet rules, below). */
 .acts.four{grid-template-columns:repeat(4,1fr);gap:6px}
 .acts.four .act{padding-left:2px;padding-right:2px}
-/* A ghost button with a glyph before its label. */
-.btn.ico{display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.ico:disabled{color:var(--lab3)}
-/* Describe: a multi-line field that grows with what is said. */
-.ta{display:block;width:100%;min-height:calc(5 * 1.29em + 22px);border:0;background:none;resize:none;
-  padding:11px 16px;font-size:17px;line-height:1.29;letter-spacing:-.026em;color:var(--lab);overflow:hidden}
-.ta::placeholder{color:var(--lab3)}
-.ta[readonly]{color:var(--lab2)}
-/* The barcode row's scanner: 44 to the finger, flush with the row's edge. */
-.fscan{width:44px;height:44px;margin:-9px -10px -9px 0;border-radius:10px;color:var(--tint);flex:none;
-  display:flex;align-items:center;justify-content:center;transition:background .12s,opacity .12s}
-.fscan:active{background:var(--f4)}
-.fscan:disabled{color:var(--lab3)}
-.tag.est{background:var(--gold-weak);color:var(--lab)}
+/* Describe: a field that grows with what is said. */
+.ta{display:block;width:100%;min-height:calc(5 * 1.5em + 20px);border:0;border-radius:var(--r-field);background:var(--fill);resize:none;
+  padding:10px 13px;font-size:15px;line-height:1.5;font-weight:500;color:var(--fg);overflow:hidden}
+.ta:focus{box-shadow:0 0 0 2px var(--mark)}
+.ta::placeholder{color:var(--faint)}
+.ta[readonly]{color:var(--muted)}
+/* The barcode row's scanner: a ghost icon button, 44 to the finger, the row keeping its height. */
+.fscan{position:relative;width:36px;height:36px;margin:-5px -8px -5px 0;border-radius:50%;color:var(--fg);flex:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
+.fscan::after{content:"";position:absolute;inset:-4px}
+@media (hover:hover){.fscan:hover:not(:disabled){background:var(--fill-strong)}}
+.fscan:active:not(:disabled){transform:scale(.97)}
+.fscan:disabled{opacity:.4}
 /* A long value wraps under its own column rather than squeezing the label. */
 .cell.wrapv .cl{flex:none}
 .cell.wrapv .cv{flex:1;min-width:0;white-space:normal}
+/* Text entry is 16px below 768px and on touch, or iOS zooms into it. */
+@media (max-width:767px),(pointer:coarse){.cin,.search input,.ta{font-size:16px}}
 
 /* ==========================================================================
    Swipe-to-delete rows
@@ -361,222 +448,250 @@ button.fr:active{background:var(--f4)}
 /* A held row opens its menu, not the text-selection callout. */
 .sw.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sw+.sw::before{content:"";position:absolute;top:0;left:16px;right:0;z-index:2;
-  border-top:.5px solid var(--sep)}
+  border-top:1px solid var(--sep)}
 /* Hidden until a swipe starts: a row of fractional height lets the red edge
    bleed past the row covering it otherwise. */
-.sw-act{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--red);color:#fff;
-  font-size:15px;font-weight:500;letter-spacing:-.016em;display:flex;align-items:center;justify-content:center;visibility:hidden}
+.sw-act{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--danger);color:#fff;
+  font-size:15px;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;justify-content:center;visibility:hidden}
 .sw.reveal .sw-act{visibility:visible}
 .sw-act:active{filter:brightness(.88)}
 .sw-in{position:relative;z-index:1;background:var(--card);
-  transition:transform .32s var(--ease);will-change:transform}
-.sheet .sw-in{background:var(--raised)}
+  transition:transform .3s var(--ease-standard);will-change:transform}
+.sheet .sw-in{background:var(--group)}
 .sw-in>.fr::before,.sw-in>.cell::before{display:none}
 
 /* ==========================================================================
-   Tab bar
+   Tab bar: floating glass chrome. The current tab wears the brand.
    ========================================================================== */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bar);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
-  box-shadow:inset 0 .5px 0 var(--sep);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);
+  -webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
+  box-shadow:inset 0 .5px 0 var(--sep);
+  padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-.tabbar button{position:relative;padding:7px 0 5px;color:var(--tab-off);font-size:10px;font-weight:500;
-  letter-spacing:0;display:flex;flex-direction:column;align-items:center;gap:3px;
-  transition:color .18s}
-.tabbar button[aria-current="page"]{color:var(--tint)}
-.tabbar svg{width:27px;height:27px}
-.tabbar .off{display:block}.tabbar .on{display:none}
-.tabbar button[aria-current="page"] .off{display:none}
-.tabbar button[aria-current="page"] .on{display:block}
-.tabbar button.due::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);width:8px;height:8px;
-  border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px var(--bar)}
+.tabbar button{position:relative;padding:7px 0 5px;color:var(--muted);font-size:11px;line-height:1.33;font-weight:500;
+  letter-spacing:.01em;display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:color .16s var(--ease-out)}
+.tabbar button[aria-current="page"]{color:var(--brand-ink);font-weight:600}
+.tabbar button[aria-current="page"] svg{stroke-width:2.25}
+.tabbar svg{width:24px;height:24px}
+.tabbar button.due::after{content:"";position:absolute;top:5px;left:calc(50% + 8px);width:8px;height:8px;
+  border-radius:50%;background:var(--warning);box-shadow:0 0 0 2px var(--popover)}
 /* Compact height (a phone in landscape): the bar goes inline and the large
    title steps aside, as on iOS. */
-@media (orientation:landscape) and (max-height:500px){.big{display:none}.tabbar button{flex-direction:row;justify-content:center;gap:6px;padding:4px 0}.tabbar svg{width:22px;height:22px;order:-2}.tabbar button.due::after{position:static;flex:none;order:-1;align-self:flex-start;margin:-2px -3px 0 -11px}main{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}}
+@media (orientation:landscape) and (max-height:500px){.big{display:none}.tabbar button{flex-direction:row;justify-content:center;gap:6px;padding:5px 0}.tabbar svg{width:20px;height:20px;order:-2}.tabbar button.due::after{position:static;flex:none;order:-1;align-self:flex-start;margin:-2px -3px 0 -11px}main{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}}
 
 /* ==========================================================================
    First run
    ========================================================================== */
 body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 #gate{max-width:560px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 40px) 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
+  padding:calc(env(safe-area-inset-top,0px) + 40px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) max(16px,env(safe-area-inset-left,0px))}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 8px 8px}
-.hero .logo{width:76px;height:76px;border-radius:18px;background:linear-gradient(160deg,#4cd964,#1fa64a);
-  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(52,199,89,.35)}
-.hero h1{font-size:34px;line-height:1.2;font-weight:700;letter-spacing:.011em;margin:18px 0 6px}
-.hero p{margin:0;font-size:17px;line-height:1.35;letter-spacing:-.026em;color:var(--lab2);max-width:320px}
-.gh{font-size:28px;line-height:1.21;font-weight:700;letter-spacing:.013em;margin:6px 4px 4px}
-.gp{margin:0 4px 6px;font-size:15px;line-height:1.38;letter-spacing:-.016em;color:var(--lab2)}
+.hero .logo{width:76px;height:76px;border-radius:18px;background:linear-gradient(180deg,var(--logo-top),var(--logo-bottom));
+  display:flex;align-items:center;justify-content:center}
+.hero h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.032em;margin:18px 0 8px}
+.hero p{margin:0;font-size:15px;line-height:1.5;color:var(--muted);max-width:320px}
+.gh{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.024em;margin:6px 4px 6px}
+.gp{margin:0 4px 6px;font-size:15px;line-height:1.5;color:var(--muted)}
 .result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 
 /* ==========================================================================
-   Overlays — shared (from Habits)
+   Overlays: menus are glass, dialogs and sheets opaque (design.md §4.3)
    ========================================================================== */
 .ov{position:fixed;inset:0;z-index:60;display:flex}
-.ov-back{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;
-  transition:opacity .34s var(--ease)}
+.ov-back{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .3s var(--ease-out)}
 .ov-back.clear{background:transparent;transition:none}
-.ov-back.dim{background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s}
+.ov-back.dim{background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s var(--ease-out)}
 .ov.in .ov-back{opacity:1}
 /* Dismissing is a fade, and the page answers taps at once. */
 .ov.out,.ov.out *{pointer-events:none!important}
 
-.alert-ov{align-items:center;justify-content:center;padding:20px}
-.alert{position:relative;width:270px;max-width:100%;border-radius:14px;overflow:hidden;
-  background:var(--alert);-webkit-backdrop-filter:blur(28px) saturate(180%);
-  backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--pop);text-align:center;
-  opacity:0;transform:scale(1.12);transition:opacity .2s,transform .2s var(--spring)}
+/* --- Alert: centred everywhere, an opaque card with two capsules --- */
+.alert-ov{align-items:center;justify-content:center;padding:24px}
+.alert{position:relative;width:min(320px,100%);border-radius:var(--r-panel);background:var(--popover);
+  box-shadow:var(--shadow-elevated);padding:20px;text-align:left;
+  opacity:0;transform:scale(.96);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 .alert-ov.in .alert{opacity:1;transform:scale(1)}
-.alert-ov.out .alert{transform:scale(1);transition:opacity .2s}
-.alert-head{padding:19px 16px 15px}
-.alert-head b{display:block;font-size:17px;font-weight:600;letter-spacing:-.026em}
-.alert-head p{margin:4px 0 0;font-size:13px;line-height:1.35;letter-spacing:-.006em;color:var(--lab)}
-.alert-acts{display:flex;box-shadow:inset 0 .5px 0 var(--sep)}
-.alert-acts.stack{flex-direction:column}
-.alert-btn{flex:1;min-width:0;min-height:44px;padding:11px 10px;font-size:17px;color:var(--tint);
-  letter-spacing:-.026em;transition:background .12s}
-.alert-btn+.alert-btn{box-shadow:inset .5px 0 0 var(--sep)}
-.alert-acts.stack .alert-btn+.alert-btn{box-shadow:inset 0 .5px 0 var(--sep)}
-.alert-btn:active{background:var(--f3)}
-.alert-btn.cancel{font-weight:600}
-.alert-btn.dest{color:var(--red-text)}
+.alert-ov.out .alert{transform:scale(1);transition:opacity .2s var(--ease-out)}
+.alert-head b{display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em}
+.alert-head p{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+.alert-acts{display:flex;gap:8px;margin-top:18px}
+.alert-acts .btn{flex:1 1 0;min-width:0;margin:0;padding:0 14px}
+/* Stacked, the answer goes on top. */
+.alert-acts.stack{flex-direction:column-reverse}
+.alert-acts.stack .btn{flex:none;width:100%}
 
+/* --- Menu: the glass surface, inset rows with an indicator gutter --- */
 .menu-ov{pointer-events:none}
 .menu-ov .ov-back{pointer-events:auto}
-.menu{position:absolute;min-width:min(232px,calc(100vw - 24px));max-width:min(300px,calc(100vw - 24px));
-  border-radius:13px;overflow:hidden auto;max-height:min(440px,calc(100vh - 40px));scrollbar-width:thin;
-  background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(180%);
-  backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--pop);pointer-events:auto;
-  opacity:0;transform:scale(.86);-webkit-overflow-scrolling:touch;
-  transition:opacity .16s,transform .22s var(--spring)}
+.menu{position:absolute;min-width:min(210px,calc(100vw - 24px));max-width:min(300px,calc(100vw - 24px));
+  padding:5px;border-radius:var(--r-card);overflow:hidden auto;max-height:min(440px,calc(100vh - 40px));
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent;
+  background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
+  box-shadow:var(--shadow-menu);pointer-events:auto;
+  opacity:0;transform:scale(.96);transition:opacity .16s var(--ease-out),transform .2s var(--ease-out)}
 .menu.in{opacity:1;transform:scale(1)}
-.menu-ov.out .menu{opacity:0;transform:scale(1);transition:opacity .2s}
-.menu-item{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;
-  padding:11px 15px;font-size:17px;letter-spacing:-.026em;text-align:left;
-  transition:background .12s}
-.menu-item+.menu-item{box-shadow:inset 0 .5px 0 var(--sep)}
-.menu-item:active{background:var(--f2)}
-.menu-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.menu-item span small{display:block;font-size:13px;color:var(--lab2);letter-spacing:-.006em;white-space:normal}
-.menu-item svg{color:var(--lab)}
-.menu-item.dest,.menu-item.dest svg{color:var(--red-text)}
-.menu-item:disabled{color:var(--lab3);cursor:default}
-.menu-item:disabled:active{background:none}
-.menu-item .ck-i{color:var(--lab);opacity:0}
-.menu-item.sel .ck-i{opacity:1}
-.menu-title{padding:9px 15px 8px;font-size:13px;line-height:1.3;letter-spacing:-.006em;color:var(--lab2);
-  text-align:center;box-shadow:inset 0 .5px 0 var(--sep)}
-.menu-title:first-child{box-shadow:none}
-.menu-sep{height:8px;background:var(--sep);opacity:.5}
+.menu-ov.out .menu{opacity:0;transform:scale(1);transition:opacity .16s var(--ease-out)}
+.menu-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:36px;
+  padding:9px 11px 9px 42px;border-radius:var(--r-sm);font-size:13px;line-height:1.3;text-align:left;color:var(--fg)}
+.menu-item.flush{padding-left:11px}
+@media (hover:hover){.menu-item:hover:not(:disabled){background:var(--fill)}}
+.menu-item:active:not(:disabled),.menu-item:focus-visible{background:var(--fill);outline:none;box-shadow:none}
+.menu-item .ind{position:absolute;left:11px;top:0;bottom:0;width:19px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.menu-item .ind i{width:7px;height:7px;border-radius:50%;background:var(--fg)}
+.menu-item[aria-checked="true"]{font-weight:500}
+.menu-item .lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-item .lab small{display:block;font-size:12px;line-height:1.4;font-weight:400;color:var(--muted);white-space:normal;margin-top:1px}
+.menu-item>svg{color:var(--muted)}
+.menu-item.dest,.menu-item.dest>svg{color:var(--danger-ink)}
+.menu-item:disabled{color:var(--faint);cursor:default}
+.menu-item:disabled .lab small{color:var(--faint)}
+.menu-title{padding:9px 11px 4px;font-size:11px;line-height:1.33;font-weight:600;letter-spacing:.01em;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-sep{height:1px;background:var(--sep);margin:5px 0}
 
-/* Sheets. A tall sheet keeps its bar fixed and scrolls its body. */
+/* --- Sheets: docked to the foot on a phone, a centred dialog with room.
+   The title sits top left; a footer holds the answer, gray then the brand;
+   the X appears only where nothing else closes. --- */
 .sheet-ov{align-items:flex-end;justify-content:center}
-.sheet{position:relative;width:100%;max-width:560px;background:var(--sheet);
-  border-radius:14px 14px 0 0;box-shadow:var(--lift);
+.sheet{position:relative;width:100%;max-width:560px;background:var(--popover);
+  border-radius:var(--r-panel) var(--r-panel) 0 0;box-shadow:var(--shadow-elevated);
   display:flex;flex-direction:column;
   max-height:calc(100% - env(safe-area-inset-top,0px) - 12px);
-  transform:translateY(100%);transition:transform .44s var(--ease);will-change:transform}
+  transform:translateY(100%);transition:transform .3s var(--ease-standard);will-change:transform}
 .sheet.tall{height:calc(100% - env(safe-area-inset-top,0px) - 12px)}
 .sheet-ov.in .sheet{transform:translateY(0)}
 .grab-zone{padding-top:7px;touch-action:none;cursor:grab;flex:none}
-.grab{width:36px;height:5px;border-radius:3px;background:var(--f1);margin:0 auto}
-.sheet-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:2px 8px 4px;touch-action:none;flex:none}
-.sheet-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;
-  background:var(--sep);opacity:0;transition:opacity .2s}
-.sheet-bar.edge::after{opacity:1}
-.sheet-bar h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.026em;text-align:center;flex:1;min-width:0;
+.grab{width:36px;height:5px;border-radius:999px;background:var(--track);margin:0 auto}
+.sheet-head{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;flex:none;
+  padding:6px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px));touch-action:none}
+/* The hairline appears once the body scrolls under the head. */
+.sheet-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;
+  background:var(--sep);opacity:0;transition:opacity .2s var(--ease-out)}
+.sheet-head.edge::after{opacity:1}
+.sheet-head h2{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sheet-bar button{min-width:74px;min-height:44px;padding:6px 10px;font-size:17px;color:var(--tint);
-  letter-spacing:-.026em;border-radius:8px;transition:background .12s,opacity .12s}
-.sheet-bar button:active{opacity:.4}
-.sheet-bar button:disabled{color:var(--lab3)}
-.sheet-bar button.l{text-align:left}.sheet-bar button.r{text-align:right;font-weight:600}
-/* A progress label ("Reading…") takes its room from the left padding, so
-   the title keeps its width at 320. Short labels sit at min-width anyway. */
-.sheet-bar button.r:disabled{padding-left:0}
-/* Buttons of unequal width are evened up (see sheet()) so the title stays
-   centred; the gaps give up the room that takes. */
-.sheet-bar.even{gap:4px}
-.sheet-body{padding:0 16px calc(env(safe-area-inset-bottom,0px) + 18px);overflow-y:auto;
-  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0}
+/* The X, only where nothing else closes. */
+.sheet-x{position:relative;width:30px;height:30px;border-radius:50%;flex:none;background:var(--fill);color:var(--fg);
+  display:flex;align-items:center;justify-content:center;transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
+.sheet-x::after{content:"";position:absolute;inset:-7px}
+.sheet-x svg{width:16px;height:16px}
+@media (hover:hover){.sheet-x:hover{background:var(--fill-strong)}}
+.sheet-x:active{transform:scale(.97)}
+.sheet-body{padding:4px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent}
+.sheet.has-foot .sheet-body{padding-bottom:16px}
+/* Two equal capsules, gray left and primary right; a destructive action is
+   red text at the far left. */
+.sheet-foot{display:flex;align-items:center;gap:8px;flex:none;
+  padding:12px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(20px,env(safe-area-inset-left,0px))}
+.sheet-foot .btn{flex:1 1 0;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis}
+.sheet-foot .btn-text{margin-right:auto;flex:none}
+@media (min-width:750px){
+  .sheet-ov{align-items:center;padding:24px}
+  .sheet{width:min(560px,calc(100vw - 48px));max-height:86vh;border-radius:var(--r-panel);
+    opacity:0;transform:scale(.98);transition:transform .3s var(--ease-standard),opacity .2s var(--ease-out)}
+  .sheet.tall{height:86vh}
+  .sheet-ov.in .sheet{opacity:1;transform:none}
+  .grab-zone{display:none}
+  .sheet-head{padding-top:14px;touch-action:auto}
+  .sheet-body{padding-bottom:20px}
+  .sheet-foot{padding-bottom:16px}
+}
+@media (max-width:359px){
+  .sheet-head,.sheet-body,.sheet-foot{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .acts.four{gap:4px}
+  .acts.four .act{padding-left:0;padding-right:0}
+  /* Four meals in one control: "Breakfast" in 600 needs the segment's padding. */
+  .seg button{padding:0 2px}
+}
 
 /* Food detail */
-.fd-name{font-size:20px;font-weight:600;letter-spacing:-.024em;line-height:1.25;margin:2px 4px 2px}
-.fd-src{font-size:13px;color:var(--lab2);margin:0 4px 12px;letter-spacing:-.006em}
+.fd-name{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px;word-break:break-word}
+.fd-src{font-size:13px;line-height:1.4;color:var(--muted);margin:0 0 12px}
 .fd-kcal{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:16px 0 6px}
-.fd-kcal b{font-size:34px;font-weight:700;letter-spacing:.011em;font-variant-numeric:tabular-nums}
-.fd-kcal span{font-size:17px;letter-spacing:-.026em;color:var(--lab2)}
-/* 44px tall to the finger; the negative margin keeps the row its height. */
-.unitbtn{display:flex;align-items:center;justify-content:flex-end;gap:4px;color:var(--tint);flex:0 1 auto;
+.fd-kcal b{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.032em;font-variant-numeric:tabular-nums}
+.fd-kcal span{font-size:15px;color:var(--muted)}
+/* The unit picker: 44px tall to the finger; the negative margin keeps the row its height. */
+.unitbtn{display:flex;align-items:center;justify-content:flex-end;gap:4px;color:var(--muted);flex:0 1 auto;
   min-width:44px;max-width:58%;padding:11px 0 11px 6px;margin:-5px 0}
 .unitbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* A long portion label ellipsizes rather than squeezing the number. */
 .amt .cin{min-width:72px}
 
 /* Nutrient table */
-.nt-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 16px;position:relative}
-.nt-row+.nt-row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.nt-row .bar{grid-column:1/-1;margin-top:3px;height:4px}
-.nt-row small{grid-column:1/-1;font-size:12px;color:var(--lab2);letter-spacing:0}
+.nt-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 16px;position:relative;font-size:15px;line-height:1.35}
+.nt-row>span:first-child{font-weight:500;letter-spacing:-.01em}
+.nt-row+.nt-row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
+.nt-row .bar{grid-column:1/-1;margin-top:4px;height:4px}
+.nt-row small{grid-column:1/-1;font-size:12px;line-height:1.4;color:var(--muted)}
 
 /* Scanner */
-.cam{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.cam{position:relative;border-radius:var(--r-card);overflow:hidden;background:#000;aspect-ratio:4/3;max-width:100%}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
-.cam .guide{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border-radius:12px;
+.cam .guide{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border-radius:var(--r-field);
   box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 999px rgba(0,0,0,.35)}
-.cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:15px;
-  letter-spacing:-.016em;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:15px;font-weight:500;
+  text-shadow:0 1px 3px rgba(0,0,0,.6)}
 
-/* HUD */
-.hud{position:fixed;left:50%;top:50%;z-index:80;transform:translate(-50%,-50%) scale(.9);
-  min-width:148px;max-width:260px;padding:20px 22px;border-radius:16px;text-align:center;
-  background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(180%);
-  backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--pop);
-  opacity:0;transition:opacity .2s,transform .24s var(--spring);pointer-events:none}
-.hud.in{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.hud svg{margin:0 auto 9px;color:var(--lab)}
-.hud span{font-size:15px;font-weight:500;letter-spacing:-.016em}
-/* UIActivityIndicatorView: the spokes step round rather than glide. */
-.hud .spin{animation:spin .9s steps(8) infinite}
+/* Toast: what just happened, at the foot above the tab bar, on glass. */
+/* width:max-content, or left:50% leaves it half the screen to grow into and a
+   short sentence wraps. */
+.hud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 12px);z-index:80;
+  display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:var(--r-card);
+  background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
+  box-shadow:var(--shadow-menu);color:var(--fg);
+  opacity:0;transform:translate(-50%,8px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);pointer-events:none}
+.hud.in{opacity:1;transform:translate(-50%,0)}
+.hud svg{flex:none;width:16px;height:16px}
+.hud .ok{color:var(--success)}
+.hud .warn{color:var(--danger)}
+.hud span{font-size:15px;line-height:1.35;font-weight:500;min-width:0}
+.spin{animation:spin .9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* Calendar (UIDatePicker .inline, from Habits) */
 .cal{-webkit-user-select:none;user-select:none}
-.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 10px}
-.cal-title{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;
-  font-size:17px;font-weight:600;letter-spacing:-.026em;transition:background .15s}
-.cal-title:active{background:var(--f4)}
-.cal-title svg{color:var(--tint);transition:transform .3s var(--spring)}
-.cal.picking .cal-title{color:var(--tint)}
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 12px}
+.cal-title{display:flex;align-items:center;gap:6px;padding:6px 10px;margin-left:-10px;border-radius:999px;
+  font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;transition:background-color .16s var(--ease-out)}
+@media (hover:hover){.cal-title:hover{background:var(--fill)}}
+.cal-title:active{background:var(--fill)}
+.cal-title svg{color:var(--muted);transition:transform .3s var(--ease-standard)}
+.cal.picking .cal-title{color:var(--brand-ink)}
 .cal.picking .cal-title svg{transform:rotate(180deg)}
 .cal.picking .cal-nav{visibility:hidden}
-.cal-nav{display:flex;gap:2px}
-.cal-nav button{width:42px;height:42px;border-radius:50%;color:var(--tint);
-  display:flex;align-items:center;justify-content:center;transition:background .15s}
-.cal-nav button:active:not(:disabled){background:var(--f4)}
-.cal-nav button:disabled{color:var(--lab3)}
-.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:2px}
-.cal-dow i{font-size:13px;font-weight:600;letter-spacing:-.006em;color:var(--lab2);text-align:center;font-style:normal}
+.cal-nav{display:flex;gap:8px}
+.cal-nav button{position:relative;width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--fg);
+  display:flex;align-items:center;justify-content:center;
+  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
+.cal-nav button::after{content:"";position:absolute;inset:-4px}
+@media (hover:hover){.cal-nav button:hover:not(:disabled){background:var(--fill-strong)}}
+.cal-nav button:active:not(:disabled){transform:scale(.97)}
+.cal-nav button:disabled{opacity:.4;cursor:default}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
+.cal-dow i{font-size:11px;line-height:1.33;font-weight:600;letter-spacing:.01em;color:var(--muted);text-align:center;font-style:normal}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
-.cal-grid.slide-l{animation:sl .26s var(--ease)}
-.cal-grid.slide-r{animation:sr .26s var(--ease)}
+.cal-grid.slide-l{animation:sl .3s var(--ease-standard)}
+.cal-grid.slide-r{animation:sr .3s var(--ease-standard)}
 @keyframes sl{from{opacity:.2;transform:translateX(16px)}to{opacity:1;transform:none}}
 @keyframes sr{from{opacity:.2;transform:translateX(-16px)}to{opacity:1;transform:none}}
 /* At most 44px wide, so the selection stays a circle on wide phones. */
 .cal-grid>*{position:relative;width:min(100%,44px);aspect-ratio:1;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:400;
-  letter-spacing:-.024em;font-variant-numeric:tabular-nums;margin:0 auto;
-  transition:background .2s var(--spring),color .18s,transform .2s var(--spring)}
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:400;
+  font-variant-numeric:tabular-nums;margin:0 auto;
+  transition:background-color .2s var(--ease-out),color .16s var(--ease-out),transform .1s var(--ease-out)}
 .cal-grid .pad{visibility:hidden}
-.cal-grid .dim{color:var(--lab3)}
-.cal-grid .now{color:var(--tint);font-weight:600}
-.cal-grid .now.dim{color:var(--lab3)}
-.cal-grid .sel{background:var(--tint);color:#fff;font-weight:600}
-.cal-grid button:not(:disabled):active{transform:scale(.86)}
-.cal-grid em{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
-  width:5px;height:5px;border-radius:50%;background:var(--green)}
-.cal-grid .sel em{background:#fff}
+.cal-grid .dim{color:var(--faint)}
+.cal-grid .now{color:var(--brand-ink);font-weight:600}
+.cal-grid .now.dim{color:var(--faint)}
+.cal-grid .sel{background:var(--primary);color:var(--on-primary);font-weight:600}
+@media (hover:hover){.cal-grid button:not(:disabled):not(.sel):hover{background:var(--fill)}}
+.cal-grid button:not(:disabled):active{transform:scale(.97)}
+.cal-grid em{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--mark)}
+.cal-grid .sel em{background:var(--on-primary)}
 .cal-wheels{display:none;grid-template-columns:1.4fr 1fr;position:relative;align-items:center}
 .cal.picking .cal-wheels{display:grid}
 .cal.picking .cal-dow,.cal.picking .cal-grid{display:none}
@@ -584,23 +699,34 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 /* Wheel (UIPickerView) */
 .wheels{position:relative}
 .wheels::before{content:"";position:absolute;left:0;right:0;top:50%;height:36px;
-  transform:translateY(-50%);border-radius:9px;background:var(--f4);pointer-events:none}
+  transform:translateY(-50%);border-radius:var(--r-sm);background:var(--fill);pointer-events:none}
 .wheel{height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:72px 0;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;
   -webkit-mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent);
   mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent)}
+/* Hidden, not styled: older iOS Safari ignores scrollbar-width. */
 .wheel::-webkit-scrollbar{display:none}
 .wheel i{display:flex;align-items:center;justify-content:center;height:36px;
-  scroll-snap-align:center;font-size:20px;font-style:normal;color:var(--lab2);
-  letter-spacing:-.024em;transition:color .18s,opacity .18s;opacity:.6}
-.wheel i.on{color:var(--lab);opacity:1;font-weight:500}
+  scroll-snap-align:center;font-size:17px;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;
+  transition:color .16s var(--ease-out),opacity .16s var(--ease-out);opacity:.6}
+.wheel i.on{color:var(--fg);opacity:1;font-weight:600}
 .wheel i.off{opacity:.3}
 /* Birthday: three wheels open inline under their row, as Health asks for a
-   date of birth. The value turns tint while its wheels are open. */
+   date of birth. The value takes the brand while its wheels are open. */
 .bday{display:grid;align-items:center;column-gap:4px;padding:2px 0}
-.cell[aria-expanded="true"] .cv{color:var(--tint)}
+.cell[aria-expanded="true"] .cv{color:var(--brand-ink)}
 
-@media (prefers-reduced-motion:reduce){.sheet,.ov-back,.alert,.menu,.hud,.seg .thumb,.sw-in,.bar span,.ring .val,.tgl,.tgl span,.prayer i,.ck,.cal-title svg{transition:none!important}.navbar .nt{transform:none;transition:opacity .2s ease}.prayer.pop i,.cal-grid.slide-l,.cal-grid.slide-r,.hud .spin{animation:none}}
+/* Reduced motion: fades stay, movement goes. Spinners keep spinning. */
+@media (prefers-reduced-motion:reduce){
+  .sheet,.alert,.menu,.hud{transition:opacity .2s linear!important}
+  .sheet{transform:none;opacity:0}
+  .sheet-ov.in .sheet{opacity:1}
+  .alert,.alert-ov.in .alert,.menu,.menu.in{transform:none}
+  .hud,.hud.in{transform:translate(-50%,0)}
+  .seg .thumb,.sw-in,.bar span,.ring .val,.cal-title svg{transition:none!important}
+  .navbar .nt{transform:none;transition:opacity .2s linear}
+  .cal-grid.slide-l,.cal-grid.slide-r{animation:none}
+}
 </style>
 </head>
 <body>
@@ -613,15 +739,9 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
   <!-- ================= Diary ================= -->
   <section id="v-diary">
     <div class="card"><div class="datenav">
-      <button class="arrow" id="prevDay" aria-label="Previous day">
-        <svg width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5 2.5 11 11 20.5"/></svg>
-      </button>
-      <button class="dlabel" id="dateBtn"><span id="dateLabel"></span><span class="sr">, choose a date</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="17" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
-      </button>
-      <button class="arrow" id="nextDay" aria-label="Next day">
-        <svg width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5 10.5 11 2 20.5"/></svg>
-      </button>
+      <button class="arrow" id="prevDay" aria-label="Previous day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="dlabel" id="dateBtn"><span id="dateLabel"></span><span class="sr">, choose a date</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></button>
+      <button class="arrow" id="nextDay" aria-label="Next day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div></div>
 
     <div class="card" style="margin-top:10px" id="summary"></div>
@@ -629,23 +749,22 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 
     <div class="shdr"><h2 class="t">Body</h2></div>
     <div class="card">
-      <button class="cell" id="weightRow"><span class="cl">Weight</span><span class="cv" id="weightVal"></span><svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7.5l-5.5 6"/></svg></button>
-      <button class="cell" id="nutriRow"><span class="cl">Nutrition details</span><span class="cv" id="nutriVal"></span><svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7.5l-5.5 6"/></svg></button>
+      <button class="cell" id="weightRow"><span class="cl">Weight</span><span class="cv" id="weightVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="cell" id="nutriRow"><span class="cl">Nutrition details</span><span class="cv" id="nutriVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </section>
 
   <!-- ================= Foods ================= -->
   <section id="v-foods" class="hidden">
     <div class="seg" id="libSeg" role="group" aria-label="Library"><span class="thumb"></span><button data-v="foods">Foods</button><button data-v="recipes">Recipes</button><button data-v="meals">Meals</button></div>
-    <div class="search" style="margin-top:12px">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 4.5 4.5"/></svg>
-      <input id="libSearch" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" aria-label="Search the library">
-      <button class="clr hidden" id="libClear" type="button" aria-label="Clear search"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m3.5 12.1-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4L10.6 12 8.5 9.9l1.4-1.4L12 10.6l2.1-2.1 1.4 1.4L13.4 12z"/></svg></button>
+    <div class="search" style="margin-top:12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+      <input id="libSearch" type="text" placeholder="Search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search the library">
+      <button class="clr hidden" id="libClear" type="button" aria-label="Clear search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="card" id="libList" style="margin-top:12px"></div>
     <p class="foot" id="libFoot"></p>
     <button class="btn" id="libNew"></button>
-    <button class="btn ghost ico hidden" id="libDescribe" type="button"></button>
+    <button class="btn gray hidden" id="libDescribe" type="button"></button>
   </section>
 
   <!-- ================= Progress ================= -->
@@ -667,14 +786,14 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
     <div class="card" id="targetCard"></div>
     <p class="foot" id="targetFoot"></p>
     <div class="card" style="margin-top:22px">
-      <button class="cell" id="editProfile"><span class="cl">Profile and goal</span><span class="cv" id="goalVal"></span><svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7.5l-5.5 6"/></svg></button>
-      <button class="cell" id="editTargets"><span class="cl">Adjust targets</span><span class="cv" id="customVal"></span><svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7.5l-5.5 6"/></svg></button>
-      <button class="cell" id="burnRow"><span class="cl">Base targets on</span><span class="cv" id="burnVal"></span><span class="tintc"><svg width="11" height="15" viewBox="0 0 11 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 5 4-3.5 4 3.5M1.5 10l4 3.5 4-3.5"/></svg></span></button>
+      <button class="cell" id="editProfile"><span class="cl">Profile and goal</span><span class="cv" id="goalVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="cell" id="editTargets"><span class="cl">Adjust targets</span><span class="cv" id="customVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button class="cell" id="burnRow"><span class="cl">Base targets on</span><span class="cv" id="burnVal"></span><svg class="ud" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
     </div>
     <div class="shdr"><h2 class="t">App</h2></div>
     <div class="card">
-      <button class="cell" id="themeRow"><span class="cl">Appearance</span><span class="cv" id="themeVal"></span><span class="tintc"><svg width="11" height="15" viewBox="0 0 11 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 5 4-3.5 4 3.5M1.5 10l4 3.5 4-3.5"/></svg></span></button>
-      <button class="cell" id="dataRow"><span class="cl">Data and sync</span><span class="cv" id="dataVal"></span><svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7.5l-5.5 6"/></svg></button>
+      <button class="cell" id="themeRow"><span class="cl">Appearance</span><span class="cv" id="themeVal"></span><svg class="ud" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
+      <button class="cell" id="dataRow"><span class="cl">Data and sync</span><span class="cv" id="dataVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       <button class="cell" id="exportRow"><span class="cl tintc">Export backup</span><span class="cv" id="backupVal"></span></button>
     </div>
     <p class="foot">Food data: USDA FoodData Central (public domain) and Open Food Facts (ODbL). Targets are estimates from the Mifflin–St Jeor formula, not medical advice.</p>
@@ -682,22 +801,10 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 </main>
 
 <div class="tabbar"><div class="in">
-  <button data-tab="diary" aria-current="page">
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.8v7.4M4.2 2.8v4.6a2.3 2.3 0 0 0 4.6 0V2.8M6.5 10.2v11M17.6 2.8c-2 1.1-3.3 3.6-3.3 6.9v3.6h3.3v7.9"/></svg>
-    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.8v7.4M4.2 2.8v4.6a2.3 2.3 0 0 0 4.6 0V2.8M6.5 10.2v11M17.6 13.3v7.9"/><path d="M17.6 2.8c-2 1.1-3.3 3.6-3.3 6.9v3.6h3.3z" fill="currentColor"/></svg>
-    Diary</button>
-  <button data-tab="foods">
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="4.6" cy="6" r="1.3"/><circle cx="4.6" cy="12" r="1.3"/><circle cx="4.6" cy="18" r="1.3"/><path d="M9 6h11.4M9 12h11.4M9 18h11.4"/></svg>
-    <svg class="on" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="4.6" cy="6" r="1.6"/><circle cx="4.6" cy="12" r="1.6"/><circle cx="4.6" cy="18" r="1.6"/><path d="M9 6h11.4M9 12h11.4M9 18h11.4" fill="none"/></svg>
-    Foods</button>
-  <button data-tab="progress">
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 3.4v17.4h17.6"/><path d="m6.8 15.6 4-5 3.4 3 5.4-7"/></svg>
-    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 3.4v17.4h17.6"/><path d="m6.8 15.6 4-5 3.4 3 5.4-7V20.8H6.8z" fill="currentColor"/></svg>
-    Progress</button>
-  <button data-tab="me" id="meTab">
-    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.6"/><circle cx="12" cy="9.6" r="3.4"/><path d="M5.6 19.2c1.4-2.6 3.7-3.9 6.4-3.9s5 1.3 6.4 3.9"/></svg>
-    <svg class="on" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4m0 4.1a3.9 3.9 0 1 1 0 7.8 3.9 3.9 0 0 1 0-7.8m0 14.3c-2.5 0-4.8-1-6.5-2.8 1.5-2.2 3.8-3.4 6.5-3.4s5 1.2 6.5 3.4a9 9 0 0 1-6.5 2.8"/></svg>
-    Me<span class="sr" id="meDue"></span></button>
+  <button data-tab="diary" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Diary</button>
+  <button data-tab="foods"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>Foods</button>
+  <button data-tab="progress"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>Progress</button>
+  <button data-tab="me" id="meTab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/></svg>Me<span class="sr" id="meDue"></span></button>
 </div></div>
 
 <div id="gate" class="hidden"></div>
@@ -809,24 +916,62 @@ function newKey(){
   return [...b].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 const live=o=>!!o&&!o.del;
-const CHECK='<svg class="ck-i" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.8 9.3 17.6 19.5 6.6"/></svg>';
-const CHEV='<svg class="chev" width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 7 7.5l-5.5 6"/></svg>';
-const PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m1 14.5h-2v-3.5H7.5v-2H11V7.5h2V11h3.5v2H13z"/></svg>';
-const DOTS='<svg class="dots" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>';
-const UPDOWN='<svg width="11" height="15" viewBox="0 0 11 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 5 4-3.5 4 3.5M1.5 10l4 3.5 4-3.5"/></svg>';
-const XMARK='<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m3.5 12.1-1.4 1.4L12 13.4l-2.1 2.1-1.4-1.4L10.6 12 8.5 9.9l1.4-1.4L12 10.6l2.1-2.1 1.4 1.4L13.4 12z"/></svg>';
-const WARN='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.4v6M12 16.4v.2"/></svg>';
-const SEARCH_SVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 4.5 4.5"/></svg>';
-const SCAN_SVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16M7.5 8v8M10.5 8v8M13.5 8v8M16.5 8v8"/></svg>';
-const BOLT_SVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13.4 2.6 4.8 13.4h6.4l-1 8 8.6-10.8h-6.4z"/></svg>';
-const NEW_SVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14.5 3.5V8H19M12 11v6M9 14h6"/></svg>';
-/* SF Symbols' waveform, for everything that starts from what was said. */
-const WAVE_SVG='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 10.5v3M7 7.5v9M10.5 4v16M14 8v8M17.5 5.5v13M21 10v4"/></svg>';
-const WAVE_SM=WAVE_SVG.replace('width="26" height="26"','width="20" height="20"');
-const CAM_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.6a2 2 0 0 1 2-2h2.7l1.7-2.4h5.2l1.7 2.4H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13.2" r="3.7"/></svg>';
-/* A still activity indicator; .hud .spin steps it round. */
-const SPIN='<svg class="spin" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'+
-  [0,1,2,3,4,5,6,7].map(i=>`<path d="M12 2.8v4.4" transform="rotate(${-i*45} 12 12)" opacity="${(1-i*.11).toFixed(2)}"/>`).join("")+"</svg>";
+/* Lucide icons (lucide-static@0.577.0, ISC licence): the inner markup of each 24×24 glyph. */
+const LUCIDE={
+  "check":'<path d="M20 6 9 17l-5-5"/>',
+  "chevron-right":'<path d="m9 18 6-6-6-6"/>',
+  "chevron-left":'<path d="m15 18-6-6 6-6"/>',
+  "chevron-down":'<path d="m6 9 6 6 6-6"/>',
+  "plus":'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  "ellipsis":'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  "chevrons-up-down":'<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+  "x":'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  "circle-alert":'<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  "circle-check":'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  "search":'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  "scan-barcode":'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/>',
+  "zap":'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  "file-plus":'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/>',
+  "audio-lines":'<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+  "camera":'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  "loader-circle":'<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+  "calendar":'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  "utensils":'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  "list":'<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+  "chart-line":'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+  "circle-user-round":'<path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/>',
+  "pencil":'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  "trash-2":'<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "apple":'<path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/>',
+  "cooking-pot":'<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>',
+  "salad":'<path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/>',
+  "weight":'<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"/>',
+  "chart-column":'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>'
+};
+/* One icon set, Lucide, drawn at the size its place asks for: 16 in text and
+   buttons, 18 alone in an icon button, 24 in the tab bar and on tiles, 28 in
+   an empty state. */
+const ico=(n,s=16,cls)=>`<svg${cls?` class="${cls}"`:""} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]}</svg>`;
+const CHEV=ico("chevron-right",16,"chev");
+const PLUS=ico("plus",18);
+const DOTS=ico("ellipsis",16);
+const UPDOWN=ico("chevrons-up-down",14,"ud");
+const XMARK=ico("x",12);
+/* Toast glyphs, as in Habits: what happened, or what needs fixing. */
+const OK=ico("circle-check",16,"ok");
+const WARN=ico("circle-alert",16,"warn");
+const SEARCH_SVG=ico("search",16);
+const SCAN_SVG=ico("scan-barcode",24);
+const BOLT_SVG=ico("zap",24);
+const NEW_SVG=ico("file-plus",24);
+/* A waveform, for everything that starts from what was said. */
+const WAVE_SVG=ico("audio-lines",24);
+const WAVE_SM=ico("audio-lines",16);
+const CAM_SVG=ico("camera",16);
+/* A spinner is status, so it keeps turning even with reduced motion. */
+const SPIN=ico("loader-circle",16,"spin");
+/* An empty card: a glyph, a title, and at most one sentence (design.md §7.11). */
+const emptyState=(glyph,title,text)=>el("div","empty-st",ico(glyph,28)+`<b>${esc(title)}</b>`+(text?`<span>${esc(text)}</span>`:""));
 
 /* ==========================================================================
    Body maths
@@ -1059,7 +1204,7 @@ function setSync(state){
   const n=$("sync");
   if(!state){n.classList.add("hidden");return}
   n.classList.remove("hidden");
-  const tone=state==="off"?"red":state==="saving"?"lab3":"green";
+  const tone=state==="off"?"danger":state==="saving"?"faint":"success";
   const word=state==="off"?"Offline":state==="saving"?"Syncing":"Synced";
   n.innerHTML=`<i style="background:var(--${tone})"></i>${word}`;
 }
@@ -1170,6 +1315,9 @@ function overlay(cls){
   };
   return root;
 }
+/* An alert: centred everywhere, opaque, its answers as capsules. A cancel is
+   gray, a destructive answer red, any other the brand. Two sit side by side, the answer on the right, until a label would
+   not fit: then they stack, the answer on top. */
 function alertBox({title,message,actions}){
   return new Promise(res=>{
     const root=overlay("alert-ov");
@@ -1182,13 +1330,17 @@ function alertBox({title,message,actions}){
     if(message)box.setAttribute("aria-describedby",aid+"m");
     const acts=el("div","alert-acts"+(actions.length>2?" stack":""));
     actions.forEach((a,i)=>{
-      const b=el("button","alert-btn"+(a.style==="destructive"?" dest":"")+(a.style==="cancel"?" cancel":""),esc(a.label));
+      const look=a.style==="destructive"?" red":a.style==="cancel"?" gray":"";
+      const b=el("button","btn"+look,esc(a.label));b.type="button";
       b.onclick=()=>{root.close();res("value"in a?a.value:i)};
       acts.appendChild(b);
     });
     box.appendChild(acts);
     back.onclick=()=>{root.close();res(null)};
-    root.append(back,box);root.show();
+    root.append(back,box);
+    /* Laid out as soon as it is in the document: measure before showing. */
+    if([...acts.children].some(b=>b.scrollWidth>b.clientWidth+1))acts.classList.add("stack");
+    root.show();
     box.focus({preventScroll:true});
   });
 }
@@ -1196,23 +1348,28 @@ const confirmBox=(title,message,label="Delete",destructive=true)=>alertBox({titl
   {label:"Cancel",style:"cancel",value:false},{label,style:destructive?"destructive":"default",value:true}]}).then(v=>v===true);
 const tellUser=(title,message)=>alertBox({title,message,actions:[{label:"OK",style:"cancel"}]});
 
-/* dim: a context menu (press and hold) dims and blurs what is behind it, as
+/* A menu is glass, its rows inset. A menu of choices marks the chosen one
+   with a dot in the gutter on its left; a menu of actions runs its rows flush.
+   dim: a context menu (press and hold) dims and blurs what is behind it, as
    iOS does; a pull-down menu from a button leaves the page as it is. */
 function menu(anchor,items,{dim}={}){
   const root=overlay("menu-ov");
   const back=el("div","ov-back"+(dim?" dim":" clear"));
   const m=el("div","menu");
   m.setAttribute("role","menu");m.tabIndex=-1;
+  const choice=items.some(it=>it.selected!==undefined);
   items.forEach(it=>{
     if(it.separator){const sp=el("div","menu-sep");sp.setAttribute("role","separator");m.appendChild(sp);return}
     if(it.title){m.appendChild(el("div","menu-title",esc(it.title)));return}
-    const b=el("button","menu-item"+(it.destructive?" dest":"")+(it.selected?" sel":""));
+    const b=el("button","menu-item"+(choice?"":" flush")+(it.destructive?" dest":"")+(it.selected?" sel":""));
+    b.type="button";
     if(it.selected!==undefined){b.setAttribute("role","menuitemradio");b.setAttribute("aria-checked",String(!!it.selected))}
     else b.setAttribute("role","menuitem");
     /* A choice that is not available yet stays in view, with its reason as
        the detail. */
     if(it.disabled)b.disabled=true;
-    b.innerHTML=`<span>${esc(it.label)}${it.detail?`<small>${esc(it.detail)}</small>`:""}</span>`+(it.selected!==undefined?CHECK:(it.icon||""));
+    b.innerHTML=(choice?`<span class="ind">${it.selected?"<i></i>":""}</span>`:"")+
+      `<span class="lab">${esc(it.label)}${it.detail?`<small>${esc(it.detail)}</small>`:""}</span>`+(it.icon||"");
     b.onclick=()=>{root.close();haptic();it.onSelect&&it.onSelect()};
     m.appendChild(b);
   });
@@ -1227,6 +1384,7 @@ function menu(anchor,items,{dim}={}){
     else{top=clampNum((vh-h)/2,P,Math.max(P,vh-h-P));from=h/2+"px"}
   }
   m.style.left=left+"px";m.style.top=top+"px";
+  /* It grows from its trigger. */
   m.style.transformOrigin=`${clampNum(r.left+r.width/2-left,14,Math.max(14,w-14))}px ${from}`;
   m.style.visibility="";
   void m.offsetWidth;m.classList.add("in");
@@ -1235,29 +1393,45 @@ function menu(anchor,items,{dim}={}){
   return root;
 }
 
-/* Bottom sheet, drag the bar down to dismiss. onRight returning false keeps it
-   open, so a form can refuse. An empty left or right hides that button.
-   dirty() says whether Cancel, the backdrop or a drag would lose edits; if so
-   it asks first. Saving never asks. */
-function sheet({title,left="Cancel",right,onRight,build,tall,dirty}){
+/* A sheet: docked to the foot below 750px, a centred dialog above, as in
+   Habits. The title sits at the top left. The foot holds two equal capsules,
+   gray `left` (Cancel) and brand `right` (`quiet` makes it gray); a
+   destructive action goes in at the foot's far left as red text (root.foot).
+   Never an X and a Cancel together: the X shows only where nothing else
+   closes, and a "Done" that only closes is the X.
+   onRight returning false keeps it open, so a form can refuse. dirty() makes
+   Cancel, the X, the backdrop, Escape and a drag ask before throwing edits
+   away; the primary action never asks. A docked sheet drags down to dismiss
+   from its grabber or its title. */
+function sheet({title,left="Cancel",right,onRight,build,tall,dirty,quiet}){
   const root=overlay("sheet-ov");
   const back=el("div","ov-back");
   const s=el("div","sheet"+(tall?" tall":""));
   const zone=el("div","grab-zone",'<div class="grab"></div>');
-  const bar=el("div","sheet-bar");
-  const lb=el("button","l",esc(left||""));
-  if(!left)lb.style.visibility="hidden";
+  const head=el("div","sheet-head");
   const tt=el("h2",null,esc(title||""));
   tt.id="sh"+Math.random().toString(36).slice(2);
   s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.setAttribute("aria-labelledby",tt.id);s.tabIndex=-1;
-  const rb=el("button","r",esc(right||""));
+  const xb=el("button","sheet-x",ico("x",16));
+  xb.type="button";xb.setAttribute("aria-label","Close");
+  head.append(tt,xb);
+  const foot=el("div","sheet-foot");
+  const lb=el("button","btn gray l",esc(left||""));lb.type="button";
+  const rb=el("button","btn r"+(quiet?" gray":""),esc(right||""));rb.type="button";
   /* A successful save takes the keyboard down with the sheet. */
   rb.onclick=()=>{if(onRight&&onRight()===false)return;if(s.contains(document.activeElement))document.activeElement.blur();root.close()};
-  if(!right)rb.style.visibility="hidden";
-  bar.append(lb,tt,rb);
+  foot.append(lb,rb);
+  const paint=()=>{
+    const hasL=!!lb.textContent,hasR=!!rb.textContent&&typeof onRight==="function";
+    lb.classList.toggle("hidden",!hasL);rb.classList.toggle("hidden",!hasR);
+    foot.classList.toggle("hidden",!hasL&&!hasR);
+    s.classList.toggle("has-foot",hasL||hasR);
+    xb.classList.toggle("hidden",hasL);
+  };
+  paint();
   const body=el("div","sheet-body");
-  body.addEventListener("scroll",()=>bar.classList.toggle("edge",body.scrollTop>0),{passive:true});
-  s.append(zone,bar,body);
+  body.addEventListener("scroll",()=>head.classList.toggle("edge",body.scrollTop>0),{passive:true});
+  s.append(zone,head,body,foot);
   root.append(back,s);
   /* root.asking is true while "Discard changes?" waits for an answer, so work
      that finishes meanwhile can hold its result; root.onKept runs on Keep
@@ -1270,29 +1444,22 @@ function sheet({title,left="Cancel",right,onRight,build,tall,dirty}){
       {label:"Discard",style:"destructive",value:true}]}).then(v=>{root.asking=false;if(v===true)root.close();else if(root.onKept)root.onKept()});return}
     root.close();
   };
-  lb.onclick=tryClose;back.onclick=tryClose;
-  /* The title stays centred whatever the buttons say: a wider label
-     ("Reading…") widens the other side to match. */
-  const even=()=>{
-    lb.style.minWidth=rb.style.minWidth="";bar.classList.remove("even");
-    const a=lb.offsetWidth,b=rb.offsetWidth;
-    if(!a||!b||a===b)return;
-    lb.style.minWidth=rb.style.minWidth=Math.max(a,b)+"px";bar.classList.add("even");
-  };
+  lb.onclick=tryClose;xb.onclick=tryClose;back.onclick=tryClose;
   root.setTitle=t=>{tt.textContent=t};
-  root.setLeft=t=>{lb.textContent=t;lb.style.visibility=t?"":"hidden";even()};
-  root.setRight=(t,enabled=true)=>{rb.textContent=t;rb.style.visibility=t?"":"hidden";rb.disabled=!enabled;even()};
-  /* Return in a form's last field: the same as tapping the trailing button. */
-  root.submit=()=>{if(rb.style.visibility!=="hidden"&&!rb.disabled)rb.click()};
-  root.body=body;
+  root.setLeft=t=>{lb.textContent=t;paint()};
+  root.setRight=(t,enabled=true)=>{rb.textContent=t;rb.disabled=!enabled;paint()};
+  /* Return in a form's last field: the same as pressing the footer's answer. */
+  root.submit=()=>{if(!rb.classList.contains("hidden")&&!rb.disabled)rb.click()};
+  root.body=body;root.foot=foot;root.ok=rb;
   /* A sheet that throws while building must still appear, or its invisible
      backdrop sits over the app and swallows every tap. */
   try{build(body,root)}catch(e){console.error(e);body.appendChild(el("p","foot err","Something went wrong here."))}
-  root.show();even();if(!s.contains(document.activeElement))s.focus({preventScroll:true});
+  root.show();if(!s.contains(document.activeElement))s.focus({preventScroll:true});
 
+  /* Drag the grabber or the title down to dismiss; a centred dialog does not drag. */
   let y0=0,dy=0,dragging=false;
   const down=e=>{
-    if(e.target.closest("button"))return;
+    if(e.target.closest("button")||matchMedia("(min-width:750px)").matches)return;
     dragging=true;y0=e.clientY;dy=0;
     s.style.transition="none";
     try{zone.setPointerCapture(e.pointerId)}catch(err){}
@@ -1308,22 +1475,23 @@ function sheet({title,left="Cancel",right,onRight,build,tall,dirty}){
     s.style.transition="";back.style.opacity="";
     if(dy>96)tryClose();else s.style.transform="";
   };
-  [zone,bar].forEach(n=>n.addEventListener("pointerdown",down));
+  [zone,head].forEach(n=>n.addEventListener("pointerdown",down));
   zone.addEventListener("pointermove",move);
   zone.addEventListener("pointerup",up);
   zone.addEventListener("pointercancel",up);
   return root;
 }
 
-/* VoiceOver hears what the HUD shows. */
+/* VoiceOver hears what the toast shows. */
 const announce=t=>{const L=$("live");if(!L)return;L.textContent="";setTimeout(()=>L.textContent=t,60)};
 let hudTimer=null;
-/* {hold:true} keeps it up for a pending action and returns the function that
+/* A toast at the foot of the screen, above the tab bar: what just happened.
+   {hold:true} keeps it up for a pending action and returns the function that
    hides it. */
 function hud(text,icon,{hold}={}){
   announce(text);
   const old=document.querySelector(".hud");if(old)old.remove();
-  const n=el("div","hud",(icon||CHECK.replace("ck-i","").replace('width="17" height="17"','width="34" height="34"'))+`<span>${esc(text)}</span>`);
+  const n=el("div","hud",(icon||OK)+`<span>${esc(text)}</span>`);
   document.body.appendChild(n);
   void n.offsetWidth;n.classList.add("in");
   clearTimeout(hudTimer);
@@ -1372,11 +1540,11 @@ function calendar({value,min,max,onPick}){
 
   const bar=el("div","cal-bar");
   const title=el("button","cal-title",
-    `<span></span><span class="sr">, choose month and year</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 16.6 5.1 9.7a1.2 1.2 0 0 1 1.7-1.7L12 13.2l5.2-5.2a1.2 1.2 0 0 1 1.7 1.7z"/></svg>`);
+    `<span></span><span class="sr">, choose month and year</span>${ico("chevron-down",16)}`);
   title.type="button";title.setAttribute("aria-expanded","false");
   const nav=el("div","cal-nav");
-  const prev=el("button",null,'<svg width="11" height="18" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 1.5 2.5 11 11 20.5"/></svg>');
-  const next=el("button",null,'<svg width="11" height="18" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5 10.5 11 2 20.5"/></svg>');
+  const prev=el("button",null,ico("chevron-left",18));
+  const next=el("button",null,ico("chevron-right",18));
   prev.type=next.type="button";
   prev.setAttribute("aria-label","Previous month");next.setAttribute("aria-label","Next month");
   nav.append(prev,next);bar.append(title,nav);
@@ -1472,12 +1640,13 @@ function earliestKey(){
   const ks=Object.keys(S.days).sort(),floor=shiftKey(todayKey(),-365*5);
   return ks.length&&ks[0]<floor?ks[0]:floor;
 }
-/* Opens the calendar in a sheet. Resolves with a date key, or null. right:""
-   hides Today where today is not an answer. */
+/* Opens the calendar in a sheet. Resolves with a date key, or null. A tap on a
+   day is the answer, so the X closes it and Today is a quiet gray shortcut.
+   right:"" hides Today where today is not an answer. */
 function pickDate({value,min=earliestKey(),max=todayKey(),title="Select date",right="Today"}){
   return new Promise(res=>{
     let done=false;
-    const root=sheet({title,left:"Cancel",right,
+    const root=sheet({title,left:"",right,quiet:true,
       onRight:()=>{if(!done){done=true;res(todayKey())}},
       build:body=>body.appendChild(calendar({value,min,max,onPick:k=>{
         if(done)return;done=true;res(k);setTimeout(()=>root.close(),210);
@@ -1492,7 +1661,7 @@ function paintSeg(seg){
   const thumb=seg.querySelector(".thumb");
   const i=btns.findIndex(b=>b.getAttribute("aria-pressed")==="true");
   if(i<0){seg.classList.remove("on");return}
-  const w=(seg.clientWidth-4)/btns.length;
+  const w=(seg.clientWidth-6)/btns.length;   /* 3px of trough each side */
   if(w<=0)return;                       /* hidden — laid out again when shown */
   const was=seg.classList.contains("on");
   if(!was)thumb.style.transition="none";
@@ -1841,7 +2010,7 @@ function openScanner(onCode){
   const stop=()=>{stopped=true;clearTimeout(timer);if(stream)stream.getTracks().forEach(t=>t.stop())};
   const root=sheet({title:"Scan a barcode",left:"Cancel",build:body=>{
     body.innerHTML=`<div class="cam"><video playsinline muted autoplay></video><div class="guide"></div><div class="msg">Starting the camera…</div></div>
-      <button class="btn ghost" type="button">Type the number instead</button>
+      <button class="btn gray" type="button">Type the number instead</button>
       <p class="foot">Hold the barcode inside the frame. Works with the EAN and UPC codes on food packaging.</p>`;
     video=body.querySelector("video");msgEl=body.querySelector(".msg");
     body.querySelector(".btn").onclick=async()=>{
@@ -1934,7 +2103,7 @@ function offToFood(code,p){
 async function handleBarcode(code,onItem){
   const known=Object.values(S.foods).find(f=>live(f)&&f.barcode===code);
   if(known){onItem(foodItem(known));return}
-  const looking=hud("Looking it up…",SEARCH_SVG.replace('width="16" height="16"','width="34" height="34"'),{hold:true});
+  const looking=hud("Looking it up…",SEARCH_SVG,{hold:true});
   let p=null,failed=false;
   try{p=await offLookup(code)}catch(e){failed=true}finally{looking()}
   const food=p?offToFood(code,p):null;
@@ -2202,10 +2371,10 @@ const aiContext=(meal,exclude)=>({meal,time:aiTime(),foods:aiNames(exclude)});
 
 /* The tag a row wears: where its numbers come from. */
 function sourceTag(ref){
-  if(ref==="ai")return["ESTIMATE"," est"];
+  if(ref==="ai")return["Estimate"," est"];
   if(/^u:/.test(ref||""))return["USDA",""];
-  if(/^r:/.test(ref||""))return["RECIPE",""];
-  if(/^f:/.test(ref||"")){const f=S.foods[ref.slice(2)];return f&&f.mine?["YOU"," me"]:["GROUP",""]}
+  if(/^r:/.test(ref||""))return["Recipe",""];
+  if(/^f:/.test(ref||"")){const f=S.foods[ref.slice(2)];return f&&f.mine?["You"," me"]:["Group",""]}
   return["",""];
 }
 const rowOf=(item,g,q,u)=>({item,name:item.name,ref:item.ref,n:item.n,g:Math.round(g*10)/10,q,u});
@@ -2308,7 +2477,7 @@ function openDescribe({task="log",meal=guessMeal(),k,exclude,into,onAdded}={}){
     dirty:()=>!gone&&!!ta.value.trim(),
     onRight:()=>{send();return false},
     build:body=>{
-      const card=el("div","card");
+      const card=el("div");
       card.innerHTML=`<textarea class="ta" maxlength="2000" autocomplete="off" aria-label="${esc(name)}" placeholder="${esc(DESCRIBE[task][1])}"></textarea>`;
       ta=card.querySelector("textarea");
       /* Return is a new line here; Next is the bar button. */
@@ -2316,7 +2485,7 @@ function openDescribe({task="log",meal=guessMeal(),k,exclude,into,onAdded}={}){
       body.append(card,el("p","foot",(isLog?"":"Say what goes in and roughly how much. ")+
         "Tap the microphone on the keyboard to speak. Nothing is saved until you check it."),prov.el);
       if(isLog){
-        photo=el("button","btn ghost ico",`${CAM_SVG}<span>Use a photo</span>`);photo.type="button";
+        photo=el("button","btn gray",`${CAM_SVG}<span>Use a photo</span>`);photo.type="button";
         photo.onclick=()=>{if(!busy&&aiGateNow())pickPhoto(sendPhoto)};
         body.appendChild(photo);
       }
@@ -2467,7 +2636,7 @@ const selectOnFocus=root=>root.querySelectorAll("input").forEach(i=>i.addEventLi
 /* Return walks the fields, as the keyboard's Next key does, and submits from
    the last one. */
 function formKeys(root,submit){
-  const ins=[...root.querySelectorAll("input:not([type=search]):not(:disabled)")];
+  const ins=[...root.querySelectorAll("input:not(:disabled)")].filter(i=>!i.closest(".search"));
   ins.forEach((i,j)=>{
     const last=j===ins.length-1;
     i.setAttribute("enterkeyhint",last?"done":"next");
@@ -2489,7 +2658,7 @@ function openPicker({meal="s",k,mode="log",exclude,title,onPick,query="",grams,r
   let timer=null,added=0,input,list;
   const day=k||cur;
   const root=sheet({title:title||(mode==="log"?MEAL_NAME[meal]:"Add an item"),left:"Cancel",tall:true,build:body=>{
-    const sw=el("div","search",SEARCH_SVG+`<input type="search" placeholder="Search foods" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search foods" enterkeyhint="search">`+
+    const sw=el("div","search",SEARCH_SVG+`<input type="text" placeholder="Search foods" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search foods" enterkeyhint="search">`+
       `<button class="clr hidden" type="button" aria-label="Clear search">${XMARK}</button>`);
     input=sw.querySelector("input");
     input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();input.blur()}});
@@ -2616,19 +2785,19 @@ function openAmount(item,{mode="log",meal="s",k,entry,onDone,onRemove,right,titl
       body.appendChild(makeSeg(MEALS,m,v=>{m=v;if(mode==="log")root.setTitle(MEAL_NAME[v])},"Meal"));
     }
     if(mode==="edit"){
-      const del=el("button","btn danger","Delete entry");
+      const del=el("button","btn-text danger","Delete");del.type="button";del.setAttribute("aria-label","Delete entry");
       del.onclick=async()=>{
         if(!await confirmBox("Delete this entry?",`${entry.name} · ${amountText(entry)}`))return;
         delEntry(day,entry.id);root.close();renderAll();hud("Deleted");onDone&&onDone(m);
       };
-      body.appendChild(del);
+      sh.foot.prepend(del);
     }
     /* The swipe's equivalent for an ingredient. No alert: Cancel on the
        recipe undoes it. */
     if(onRemove){
-      const del=el("button","btn danger","Remove");
+      const del=el("button","btn-text danger","Remove");del.type="button";
       del.onclick=()=>{root.close();onRemove()};
-      body.appendChild(del);
+      sh.foot.prepend(del);
     }
     preview();
   }});
@@ -2682,12 +2851,12 @@ function openQuickAdd({k,meal="s",entry,onDone}={}){
     body.appendChild(el("div","shdr",'<h2 class="t">Meal</h2>'));
     body.appendChild(makeSeg(MEALS,m,v=>{m=v},"Meal"));
     if(entry){
-      const del=el("button","btn danger","Delete entry");
+      const del=el("button","btn-text danger","Delete");del.type="button";del.setAttribute("aria-label","Delete entry");
       del.onclick=async()=>{
         if(!await confirmBox("Delete this entry?",`${entry.name} · ${fmtN(entry.n[0])} kcal`))return;
         delEntry(day,entry.id);root.close();renderAll();hud("Deleted");
       };
-      body.appendChild(del);
+      sh.foot.prepend(del);
     }
     selectOnFocus(body);formKeys(body,sh.submit);
   }});
@@ -2707,12 +2876,12 @@ function openFoodEditor(food,{barcode,name,brand,onSaved}={}){
   /* Inputs by position: name, brand, barcode, serving, then LABEL_FIELDS. */
   const inputs=()=>[...root.body.querySelectorAll("input")];
   const snapOf=()=>JSON.stringify(inputs().map(i=>i.value).concat(basis));
-  const root=sheet({title:food?(mine?"Edit food":"Food"):"New food",left:mine?"Cancel":"",right:mine?(food?"Save":"Add"):"Done",tall:true,
+  const root=sheet({title:food?(mine?"Edit food":"Food"):"New food",left:mine?"Cancel":"",right:mine?(food?"Save":"Add"):"",tall:true,
     dirty:()=>mine&&snap0!==null&&snapOf()!==snap0,
     onRight:()=>mine?save():undefined,build:(body,sh)=>{
     const n=f.n||[];
     const val=(i,key)=>n[i]==null?"":key==="salt"?Math.round(n[i]/400*100)/100:n[i];
-    body.innerHTML=(mine?`<button class="btn ghost ico" type="button" data-label style="margin:2px 0 12px">${CAM_SVG}<span>Read the label</span></button>`:"")+
+    body.innerHTML=(mine?`<button class="btn gray" type="button" data-label style="margin:2px 0 12px">${CAM_SVG}<span>Read the label</span></button>`:"")+
       `<div class="card">
         ${fieldRow("Name",{value:f.name||name||"",placeholder:"Required",mode:"",left:false})}
         ${fieldRow("Brand",{value:f.brand||brand||"",placeholder:"Optional",mode:""})}
@@ -2741,7 +2910,7 @@ function openFoodEditor(food,{barcode,name,brand,onSaved}={}){
       body.querySelector(".shdr .t").textContent="Nutrition per 100 g"}
     else{
       /* The barcode field stays for typing; the button beside it scans. */
-      const sb=el("button","fscan",SCAN_SVG.replace('width="26" height="26"','width="24" height="24"'));
+      const sb=el("button","fscan",ico("scan-barcode",18));
       sb.type="button";sb.setAttribute("aria-label","Scan a barcode");
       sb.onclick=()=>{haptic();openScanner(gotCode)};
       body.querySelectorAll("input")[2].parentElement.appendChild(sb);
@@ -2751,18 +2920,18 @@ function openFoodEditor(food,{barcode,name,brand,onSaved}={}){
       prov=aiProvNote("foot under-btn");rl.after(prov.el);
     }
     selectOnFocus(body);formKeys(body,sh.submit);
-    const log=el("button","btn ghost","Log it");
+    const log=el("button","btn gray","Log it");
     if(food&&live(food)){
       log.onclick=()=>{root.close();setTimeout(()=>openAmount(foodItem(food),{mode:"log",meal:guessMeal(),k:todayKey(),onDone:m=>hud(`Added to ${MEAL_NAME[m]}`)}),300)};
       body.appendChild(log);
     }
     if(food&&mine){
-      const del=el("button","btn danger","Delete food");
+      const del=el("button","btn-text danger","Delete");del.type="button";del.setAttribute("aria-label","Delete food");
       del.onclick=async()=>{
         if(!await confirmBox("Delete this food?","It disappears from search for everyone in the group. Entries already logged keep their numbers."))return;
         S.foods[f.id]=Object.assign({},f,{del:1,t:now()});dirtyFood(f.id);root.close();renderAll();hud("Deleted");
       };
-      body.appendChild(del);
+      sh.foot.prepend(del);
     }
   }});
   paintIn(root);
@@ -2802,7 +2971,7 @@ function openFoodEditor(food,{barcode,name,brand,onSaved}={}){
     /* The lookup and a label being read would both fill the same fields. */
     const sb=root.body.querySelector(".fscan"),rl=root.body.querySelector("[data-label]");
     sb.disabled=true;if(rl)rl.disabled=true;
-    const hide=hud("Looking it up…",SEARCH_SVG.replace('width="16" height="16"','width="34" height="34"'),{hold:true});
+    const hide=hud("Looking it up…",SEARCH_SVG,{hold:true});
     let p=null;
     try{p=await offLookup(code)}catch(e){}finally{hide();sb.disabled=false;if(rl)rl.disabled=false}
     if(gone||!p||bc.value!==code)return;
@@ -2924,7 +3093,7 @@ function openListEditor(kind,src,{prefill,onSaved}={}){
       [cookedIn,servIn].forEach(i=>i.addEventListener("input",()=>{r.cooked=num(cookedIn.value);r.serv=num(servIn.value);drawSum()}))}
     selectOnFocus(body);formKeys(body,sh.submit);
     if(src&&live(src)){
-      const log=el("button","btn ghost",isR?"Log a portion":"Log this meal");
+      const log=el("button","btn gray",isR?"Log a portion":"Log this meal");
       /* Edits are saved first, so what is logged is what is on screen. An
          untouched one is not re-stamped: newest wins, and that would undo a
          newer edit from the other phone. The library logs to today. */
@@ -2933,12 +3102,12 @@ function openListEditor(kind,src,{prefill,onSaved}={}){
         if(isR){if(!keep())return;root.close();setTimeout(()=>openAmount(recipeItem(store[r.id]),{mode:"log",meal:guessMeal(),k:todayKey(),onDone:m=>hud(`Added to ${MEAL_NAME[m]}`)}),300);return}
         menu(e.currentTarget,MEALS.map(([v,t])=>({label:`Add to ${t}`,onSelect:()=>{if(!keep())return;root.close();logMeal(store[r.id],todayKey(),v);renderAll();hud(`Added to ${t}`)}})));
       };
-      const del=el("button","btn danger",isR?"Delete recipe":"Delete meal");
+      const del=el("button","btn-text danger","Delete");del.type="button";del.setAttribute("aria-label",isR?"Delete recipe":"Delete meal");
       del.onclick=async()=>{
         if(!await confirmBox(isR?"Delete this recipe?":"Delete this meal?","Entries already logged keep their numbers."))return;
         store[r.id]={id:r.id,del:1,t:now()};dirtyMeta();root.close();renderAll();hud("Deleted");
       };
-      body.append(log,del);
+      body.append(log);sh.foot.prepend(del);
     }
     draw();
   }});
@@ -3055,7 +3224,7 @@ function renderDiary(){
         <div class="mid"><b>${kc(Math.abs(left))}</b><span>${over?"kcal over":"kcal left"}</span></div></div>
       <div class="sum-r"><div class="kv"><span>Target</span><b>${kc(p.kcal)}</b></div>
         <div class="kv"><span>Eaten</span><b>${kc(eaten)}</b></div>
-        <div class="kv"><span>${over?"Over":"Left"}</span><b style="color:var(--${over?"red-text":"green-text"})">${kc(Math.abs(left))}</b></div></div></div>
+        <div class="kv"><span>${over?"Over":"Left"}</span><b style="color:var(--${over?"danger-ink":"success-ink"})">${kc(Math.abs(left))}</b></div></div></div>
     <div class="macros">${macroCell("Protein",tot[NI.protein],p.protein,"pro")}${macroCell("Carbs",tot[NI.carbs],p.carbs,"carb")}${macroCell("Fat",tot[NI.fat],p.fat,"fat")}</div>`;
 
   const wrap=$("meals");wrap.innerHTML="";
@@ -3137,12 +3306,12 @@ function openWeight(k,o={}){
     body.innerHTML=`<div class="card">${fieldRow(fmt(k,{weekday:"short",day:"numeric",month:"short",...yearIf(k)}),{value:has?w.kg:(weightOn(k)||""),unit:"kg"})}</div>
       <p class="foot">Weigh yourself in the morning, after the toilet and before eating, a few times a week. The trend matters, not any one day — water alone moves it a kilo or two.</p>`;
     if(has){
-      const del=el("button","btn danger","Delete this weigh-in");
+      const del=el("button","btn-text danger","Delete");del.type="button";del.setAttribute("aria-label","Delete this weigh-in");
       del.onclick=async()=>{
         if(!await confirmBox("Delete this weigh-in?",`${fmtN(w.kg,1)} kg on ${fmt(k,{day:"numeric",month:"long",...yearIf(k)})}`))return;
         setWeight(k,0);root.close();renderAll();hud("Deleted");
       };
-      body.appendChild(del);
+      sh.foot.prepend(del);
     }
     selectOnFocus(body);formKeys(body,sh.submit);
   }});
@@ -3151,8 +3320,8 @@ function openWeight(k,o={}){
 }
 function openNutrition(k){
   const list=entries(k);const tt=totals(list);const p=plan(k)||{};
-  sheet({title:"Nutrition",left:"",right:"Done",tall:true,build:body=>{
-    if(!list.length){body.appendChild(el("p","foot","Nothing logged on this day yet."));return}
+  sheet({title:"Nutrition",left:"",right:"",tall:true,build:body=>{
+    if(!list.length){const c=el("div","card");c.appendChild(emptyState("utensils","Nothing logged on this day yet"));body.appendChild(c);return}
     const macro=[["Calories",tt.t[0],p.kcal,"kcal"],["Protein",tt.t[NI.protein],p.protein,"g"],["Carbs",tt.t[NI.carbs],p.carbs,"g"],["Fat",tt.t[NI.fat],p.fat,"g"]];
     body.innerHTML=`<div class="fd-src" style="margin-top:2px">${esc(fmt(k,{weekday:"long",day:"numeric",month:"long",...yearIf(k)}))}</div>
       <div class="card">${macro.map(([l,v,g,u])=>`<div class="cell"><span class="cl">${l}</span><span class="cv">${u==="kcal"?kc(v):g1(v)} / ${fmtN(g)} ${u}</span></div>`).join("")}</div>
@@ -3162,10 +3331,10 @@ function openNutrition(k){
       const i=NI[key],v=tt.t[i],cov=tt.cov[i],dv=DV[key];
       const pct=dv?v/dv:null;
       const ceil=CEILING.has(key);
-      const tone=ceil?(pct>1?"red":"orange"):(pct>=1?"green":"tint");
+      const fill=ceil?(pct>1?"var(--danger)":"var(--warning)"):(pct>=1?"var(--success)":"color-mix(in srgb,var(--primary) 45%,transparent)");
       card.insertAdjacentHTML("beforeend",`<div class="nt-row"><span>${NLABEL[key]}</span>
         <span class="cv">${g1(v)} ${NU[i]}${pct!=null?` · ${fmtN(pct*100)}%`:""}</span>
-        ${pct!=null?`<div class="bar"><span style="width:${Math.min(100,pct*100).toFixed(1)}%;background:var(--${tone})"></span></div>`:""}
+        ${pct!=null?`<div class="bar"><span style="width:${Math.min(100,pct*100).toFixed(1)}%;background:${fill}"></span></div>`:""}
         ${cov<.9?`<small>Known for ${fmtN(cov*100)}% of today’s calories${ceil?"":" — likely higher"}</small>`:""}</div>`);
     }
     body.appendChild(card);
@@ -3219,16 +3388,14 @@ function renderFoods(){
     const d=$("libDescribe");d.classList.remove("hidden");
     d.innerHTML=`${WAVE_SM}<span>${isR?"Describe a recipe":"Describe a meal"}</span>`;
   }
-  if(!count)list.appendChild(el("p","empty",q?"Nothing matches.":libTab==="foods"?"No foods yet.":libTab==="recipes"?"No recipes yet.":"No saved meals yet."));
+  if(!count)list.appendChild(q?emptyState("search","Nothing matches"):libTab==="foods"?emptyState("apple","No foods yet"):
+    libTab==="recipes"?emptyState("cooking-pot","No recipes yet"):emptyState("salad","No saved meals yet"));
 }
 /* A library row: tap to open, swipe left to delete, press and hold for the
    context menu. Deleting from here is the swipe convention: the reveal or the
    menu is the confirmation, no alert. Each editor still has its own confirmed
    Delete button for anyone who doesn't use gestures. */
-const MENU_ICON={
-  log:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 8v8M8 12h8"/></svg>',
-  edit:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15.6 4.6 19.4 8.4 9 18.8l-4.6.8.8-4.6z"/><path d="m13.4 6.8 3.8 3.8"/></svg>',
-  del:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15M9.5 6.5V4.8h5v1.7M6.6 6.5l.9 12.8a1.4 1.4 0 0 0 1.4 1.3h6.2a1.4 1.4 0 0 0 1.4-1.3l.9-12.8M10.2 10.5v6.2M13.8 10.5v6.2"/></svg>'};
+const MENU_ICON={log:ico("plus",16),edit:ico("pencil",16),del:ico("trash-2",16)};
 function libDelete(kind,x){
   if(kind==="food"){S.foods[x.id]=Object.assign({},x,{del:1,t:now()});dirtyFood(x.id)}
   else{(kind==="recipe"?S.meta.recipes:S.meta.meals)[x.id]={id:x.id,del:1,t:now()};dirtyMeta()}
@@ -3297,7 +3464,7 @@ function renderProgress(){
   /* Drawn at the card's own width, so the 11px axis labels stay 11px. */
   const CW=Math.max(240,(wc.clientWidth||364)-24);
   if(!ws.length){
-    wc.innerHTML=`<p class="empty">No weigh-ins in this period. Log your weight a few times a week and the trend shows here — it is what tells you whether the calorie target is right for you.</p>`;
+    wc.innerHTML="";wc.appendChild(emptyState("weight","No weigh-ins in this period","Log your weight a few times a week and the trend shows here — it is what tells you whether the calorie target is right for you."));
   }else{
     const vals=ws.flatMap(w=>[w.kg,w.t]);
     let lo=Math.min(...vals),hi=Math.max(...vals);
@@ -3314,7 +3481,7 @@ function renderProgress(){
         s+=`<text class="ax" x="${b.L}" y="${b.H-4}">${esc(fmt(start,{day:"numeric",month:"short",...yearIf(start)}))}</text><text class="ax" x="${b.R}" y="${b.H-4}" text-anchor="end">Today</text>`;
         return s;
       }})}</div>
-      <div class="legend"><span><i style="background:var(--tint)"></i>Trend</span><span><i style="background:none;box-shadow:inset 0 0 0 1.6px var(--tint);border-radius:50%"></i>Weigh-in</span></div>`;
+      <div class="legend"><span><i style="background:var(--primary)"></i>Trend</span><span><i style="background:none;box-shadow:inset 0 0 0 1.6px var(--primary);border-radius:50%"></i>Weigh-in</span></div>`;
   }
 
   /* Calories: one bar a day; a year is shown as weekly averages. */
@@ -3324,7 +3491,7 @@ function renderProgress(){
   /* Today is still being eaten, so it would drag every average down. */
   const done=logged.filter(d=>d.k!==end);
   const kcCard=$("kcalCard");
-  if(!logged.length){kcCard.innerHTML=`<p class="empty">Nothing logged in this period.</p>`}
+  if(!logged.length){kcCard.innerHTML="";kcCard.appendChild(emptyState("chart-column","Nothing logged in this period"))}
   else{
     const weekly=range>90;
     let bars=days;
@@ -3344,7 +3511,7 @@ function renderProgress(){
         if(target)s+=`<line class="tg" x1="${b.L}" x2="${b.R}" y1="${y(target).toFixed(1)}" y2="${y(target).toFixed(1)}"/>`;
         return s;
       }})}</div>
-      <div class="legend"><span><i style="background:var(--green)"></i>On target</span><span><i style="background:var(--red)"></i>Over by 5%+</span>${weekly?"<span>Weekly averages</span>":""}</div>`;
+      <div class="legend"><span><i style="background:var(--primary)"></i>On target</span><span><i style="background:var(--danger)"></i>Over by 5%+</span>${weekly?"<span>Weekly averages</span>":""}</div>`;
   }
 
   const pAvg=done.length?done.reduce((a,d)=>a+d.p,0)/done.length:null;
@@ -3425,7 +3592,7 @@ function profileForm(init){
       <div class="cell block hidden" data-bdw></div>
       ${fieldRow("Height",{value:d.cm||"",unit:"cm",placeholder:"Required"})}
       ${fieldRow("Weight",{value:d.kg||"",unit:"kg",placeholder:"Required"})}
-      <button class="cell" type="button" data-act><span class="cl" style="flex:none">Activity</span><span class="cv" style="flex:1"></span><span class="tintc">${UPDOWN}</span></button>
+      <button class="cell" type="button" data-act><span class="cl" style="flex:none">Activity</span><span class="cv" style="flex:1"></span>${UPDOWN}</button>
     </div>
     <p class="foot" data-actdesc></p>
     <div class="shdr"><h2 class="t">Goal</h2></div>
@@ -3449,7 +3616,7 @@ function profileForm(init){
   const bRow=node.querySelector("[data-bd]"),bBox=node.querySelector("[data-bdw]"),bVal=bRow.querySelector(".cv");
   let bWheels=null;
   const bdText=()=>d.bd?fmt(d.bd,{day:"numeric",month:"long",year:"numeric"}):d.by?String(d.by):"";
-  const showBd=()=>{const t=bdText();bVal.textContent=t||"Required";bVal.style.color=t?"":"var(--lab3)"};
+  const showBd=()=>{const t=bdText();bVal.textContent=t||"Required";bVal.style.color=t?"":"var(--faint)"};
   const setOpen=open=>{
     bBox.classList.toggle("hidden",!open);bRow.setAttribute("aria-expanded",String(open));
     if(open&&!bWheels){
@@ -3542,7 +3709,7 @@ function openTargetsSheet(){
     body.innerHTML=`<div class="card">${fieldRow("Calories",{value:c.kcal||"",unit:"kcal",mode:"numeric",placeholder:p?fmtN(plan(todayKey(),null,{noCustom:true}).kcal):""})}
       ${fieldRow("Protein",{value:c.protein||"",unit:"g",mode:"numeric",placeholder:p?String(plan(todayKey(),null,{noCustom:true}).protein):""})}</div>
       <p class="foot">Leave a field empty to use the recommended value. Fat is then set to 30% of calories and carbs fill the rest. Changing your goal keeps a custom calorie target until you clear it here.</p>`;
-    const reset=el("button","btn ghost","Use recommended targets");
+    const reset=el("button","btn gray","Use recommended targets");
     reset.onclick=()=>{S.meta.custom={kcal:null,protein:null,t:now()};dirtyMeta();root.close();renderAll();hud("Reset")};
     if(c.kcal||c.protein)body.appendChild(reset);
     selectOnFocus(body);formKeys(body,sh.submit);
@@ -3669,7 +3836,7 @@ const fmtBytes=b=>b==null?"Unknown":b<1024?b+" bytes":b<1048576?(b/1024).toFixed
 async function openDataSheet(){
   let persisted=null;
   try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted()}catch(e){}
-  sheet({title:"Data and sync",left:"",right:"Done",tall:true,build:(body,root)=>{
+  sheet({title:"Data and sync",left:"",right:"",tall:true,build:(body,root)=>{
     /* Read afresh each time, so Sync now can redraw the rows in place. */
     const rowsHtml=()=>{
       let bytes=null;try{const raw=localStorage.getItem(LS);bytes=raw?new Blob([raw]).size:0}catch(e){}
@@ -3708,20 +3875,20 @@ async function openDataSheet(){
       hud(ok?"Synced":"Could not reach the server",ok?undefined:WARN);
     };
     if(S.key)body.appendChild(sync);
-    const ex=el("button","btn ghost","Export backup");ex.onclick=()=>{exportBackup();root.close()};
-    const im=el("button","btn ghost","Restore from a file");im.onclick=()=>{importBackup();root.close()};
+    const ex=el("button","btn gray","Export backup");ex.onclick=()=>{exportBackup();root.close()};
+    const im=el("button","btn gray","Restore from a file");im.onclick=()=>{importBackup();root.close()};
     body.append(ex,im);
     if(S.key){
       body.appendChild(el("div","shdr",'<h2 class="t">Your key</h2>'));
       const kc_=el("div","card",`<div class="cell block"><code class="keyline">${esc(S.key)}</code></div>`);
       body.appendChild(kc_);
       body.appendChild(el("p","foot","This key is your account: there is no email or password. Paste it on a new phone to bring everything across. It is also inside every backup file. Anyone who has it can read and change your diary, and if it is lost along with every phone and backup, the synced copy cannot be recovered."));
-      const copy=el("button","btn ghost","Copy the key");
+      const copy=el("button","btn gray","Copy the key");
       copy.onclick=()=>{
         if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(S.key).then(()=>hud("Copied"),()=>hud("Select it and copy",WARN));
         else hud("Select it and copy",WARN);
       };
-      leave=el("button","btn danger","Delete my data from the server");
+      leave=el("button","btn red","Delete my data from the server");
       leave.onclick=async()=>{
         if(!await confirmBox("Delete your server copy?","Your diary is removed from the server and your place in the group is freed. This phone keeps its copy, but the app stays locked until you join again with an invite code, so export a backup first.","Delete"))return;
         leave.disabled=sync.disabled=true;leave.textContent="Deleting…";
@@ -3756,8 +3923,8 @@ function renderGate(){
       <div class="card"><label class="cell"><input class="cin left" id="inviteIn" placeholder="Enter your invite code" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Invite code"></label></div>
       <p class="foot err hidden" id="joinErr"></p>
       <button class="btn" id="joinBtn" type="button">Join</button>
-      <button class="btn link" id="haveKey" type="button">Already joined on another phone?</button>
-      <button class="btn link" id="restoreBk" type="button" style="margin-top:0">Restore from a backup file</button>`;
+      <button class="btn ghost" id="haveKey" type="button">Already joined on another phone?</button>
+      <button class="btn ghost" id="restoreBk" type="button" style="margin-top:0">Restore from a backup file</button>`;
     const inp=$("inviteIn"),btn=$("joinBtn"),err=$("joinErr"),hk=$("haveKey"),rb=$("restoreBk");
     /* While a request is out, nothing else here can start one. */
     const busy=on=>[btn,inp,hk,rb].forEach(n=>n.disabled=on);

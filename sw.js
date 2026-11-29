@@ -1,15 +1,18 @@
 /* Calories — offline app shell.
-   Bump CACHE whenever this file, foods.json or anything in vendor/ changes,
-   or installed phones keep the old copy. */
-const CACHE = "calories-v1";
+   Bump CACHE whenever this file, foods.json or anything in vendor/ or fonts/
+   changes, or installed phones keep the old copy. */
+const CACHE = "calories-v2";
 const PAGE = "./index.html";
 const SHELL = [
   "./", PAGE, "./manifest.webmanifest", "./foods.json", "./vendor/zxing-0.21.3.min.js",
-  "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"
+  "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png",
+  "./fonts/plus-jakarta-sans-latin.woff2", "./fonts/plus-jakarta-sans-latin-ext.woff2"
 ];
-/* Big and only changed by bumping CACHE: served from cache, never re-fetched
-   in the background (foods.json is half a megabyte over the wire). */
-const FROZEN = ["foods.json", "vendor/"];
+/* Big, or never edited, and only changed by bumping CACHE: served from cache,
+   never re-fetched in the background (foods.json is half a megabyte over the
+   wire; the fonts are the self-hosted Plus Jakarta Sans, so the app opens
+   with no signal in its own typeface). */
+const FROZEN = ["foods.json", "vendor/", "fonts/"];
 const NET_TIMEOUT = 2500;
 
 self.addEventListener("install", e => {

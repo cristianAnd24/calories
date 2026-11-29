@@ -1,4 +1,5 @@
-"""Draws the app icons: a white progress ring on a green gradient.
+"""Draws the app icons: a white progress ring on a forest-green gradient,
+around the app's brand colour #218721 (../design.md, section 2.4).
 
     python tools/make_icons.py
 
@@ -12,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent
-TOP, BOTTOM = (76, 217, 100), (31, 166, 74)
+TOP, BOTTOM = (46, 158, 46), (27, 111, 27)
 SCALE = 4  # draw large, then downsample, for smooth edges
 
 

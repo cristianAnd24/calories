@@ -221,7 +221,13 @@ model, tokens), never the key or what was said.
 
 Edit and push. The page is network-first, so the installed app picks up the
 new version the next time it opens online. If you change `sw.js`, `foods.json`
-or anything in `vendor/`, bump `CACHE` in `sw.js`.
+or anything in `vendor/` or `fonts/`, bump `CACHE` in `sw.js`.
+
+The look is `../design.md` (Plumy's design language) with Calories' own brand,
+forest green `#218721`, in the place of Plumy's yellow. The brand is also the
+success colour (on track, under target); AI estimates are marked in indigo.
+An installed icon keeps its old colours until the app is removed from the home
+screen and added again.
 
 ## Files
 
@@ -234,6 +240,7 @@ or anything in `vendor/`, bump `CACHE` in `sw.js`.
 | `supabase/functions/cal-ai/index.ts` | The AI Edge Function (pasted into Supabase) |
 | `manifest.webmanifest`, `*.png` | Home-screen install and icons |
 | `vendor/` | ZXing barcode decoder and its licence |
+| `fonts/` | Plus Jakarta Sans, self-hosted for offline use, and its licence (OFL) |
 | `tools/build_foods.py` | Rebuilds `foods.json` from USDA downloads |
 | `tools/make_icons.py` | Draws the icons |
 
