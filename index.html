@@ -46,6 +46,9 @@
   --wash:color-mix(in srgb,#218721 16%,transparent);
   --link:#2563eb;
   --danger:#dc2626; --danger-ink:#b91c1c; --danger-tint:#fdeaea;
+  /* The red that carries white text (a red button, a swipe's Delete) stays red in dark:
+     white on dark's brighter red is 3.4:1, on this 4.8:1. Dark's --danger is for marks. */
+  --danger-fill:#dc2626;
   --success:#218721; --success-ink:#1c731c; --success-tint:#e4f1e4;
   --info-ink:#1d4ed8; --info-tint:#e8eefc; --warning:#f59e0b;
   /* AI output is indigo, its only job: an estimate a model made. */
@@ -400,8 +403,8 @@ button.cell:active,button.fr:active{background:var(--row-press)}
 @media (hover:hover){.btn.gray:hover:not(:disabled){background:var(--fill-strong)}}
 .btn.ghost{background:none;color:var(--muted)}
 @media (hover:hover){.btn.ghost:hover:not(:disabled){background:none;color:var(--fg)}}
-.btn.red{background:var(--danger);color:#fff}
-@media (hover:hover){.btn.red:hover:not(:disabled){background:var(--danger-ink)}}
+.btn.red{background:var(--danger-fill);color:#fff}
+@media (hover:hover){.btn.red:hover:not(:disabled){background:color-mix(in srgb,var(--danger-fill) 90%,#000)}}
 .btn span{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 /* Text-like: a destructive action at the foot of a sheet. */
 .btn-text{height:36px;padding:0 4px;font:600 15px/1 var(--sans);letter-spacing:-.015em;color:var(--link);white-space:nowrap}
@@ -451,7 +454,7 @@ button.cell:active,button.fr:active{background:var(--row-press)}
   border-top:1px solid var(--sep)}
 /* Hidden until a swipe starts: a row of fractional height lets the red edge
    bleed past the row covering it otherwise. */
-.sw-act{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--danger);color:#fff;
+.sw-act{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--danger-fill);color:#fff;
   font-size:15px;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;justify-content:center;visibility:hidden}
 .sw.reveal .sw-act{visibility:visible}
 .sw-act:active{filter:brightness(.88)}
