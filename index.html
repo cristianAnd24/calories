@@ -14,52 +14,43 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>Calories</title>
-<style>
-/* ==========================================================================
-   Design tokens: ../design.md, Plumy's language, with Calories' own brand,
-   forest green, in the place of Plumy's yellow (design.md §2.4). The brand is
-   green, so it is also the success colour: on track, under target. One green.
-   The iPhone's Settings surfaces on a phone, the Mac's where a pointer and
-   room allow. Every colour below is a role; nothing further down is a literal.
-   ========================================================================== */
-/* Plus Jakarta Sans, self-hosted so the installed app opens with no signal
-   (fonts/OFL.txt). One variable file per subset covers 400 to 700. */
-@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 700;font-display:swap;
-  src:url(fonts/plus-jakarta-sans-latin.woff2) format("woff2");
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 700;font-display:swap;
-  src:url(fonts/plus-jakarta-sans-latin-ext.woff2) format("woff2");
-  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+<!-- kit parts=tokens,base,phone sha=3affe82d5b0f: generated from kit/kit.css by kit/tools/sync.py; edit the kit, then sync -->
+<style>@layer kit{
+/* ============================== part: tokens ============================== */
 :root{
+  --brand:#4169e1;
+  --brand-night:color-mix(in srgb,var(--brand) 63%,#fff);
+  --primary:var(--brand); --primary-hover:color-mix(in srgb,var(--brand) 92%,#000); --on-primary:#ffffff;
+  --brand-ink:color-mix(in srgb,var(--brand) 85%,#000); --mark:var(--brand);
+  --row-hover:color-mix(in srgb,var(--brand) 12%,#fff); --row-press:color-mix(in srgb,var(--brand) 20%,#fff);
+  /* A chip or toggle that is on wears the row tint, in every theme, as Plumy's do. */
+  --chip-on:var(--row-hover); --chip-on-hover:var(--row-press);
+  --chip-on-ink:var(--fg);
+  --wash:color-mix(in srgb,var(--brand) 16%,transparent);
+  /* The brand as a status tint, for an app whose brand takes over a status
+     hue (Calories' green is its success, the tracker's blue its info). */
+  --brand-pale:color-mix(in srgb,var(--brand) 12%,#fff);
+  --ring:#18181b; --ring-halo:color-mix(in srgb,var(--mark) 50%,transparent);
+
   --canvas:#f2f2f7; --card:#ffffff; --popover:#ffffff;
   --fg:#18181b; --muted:#5f5f68; --faint:#a1a1aa;
   --sep:color-mix(in srgb,#18181b 25%,transparent);
   --fill:color-mix(in srgb,#18181b 6%,transparent); --fill-strong:color-mix(in srgb,#18181b 11%,transparent);
+  --fill-press:color-mix(in srgb,#18181b 18%,transparent);
   --track:color-mix(in srgb,#18181b 12%,transparent);
-  /* A grey group inside a sheet: --fill over the sheet, made opaque so a
-     swipe row's Delete cannot show through it. Pressed, ink 18%. */
-  --group:color-mix(in srgb,#18181b 6%,var(--popover)); --press-grey:color-mix(in srgb,#18181b 18%,transparent);
-  --row-hover:#e4f1e4; --row-press:#d3e7d3; --row-grey:color-mix(in srgb,#18181b 11%,#ffffff);
-  --primary:#218721; --primary-hover:#1e7c1e; --on-primary:#ffffff;
-  --brand-ink:#1c731c; --mark:#218721;
-  --chip-on:#e4f1e4; --chip-on-hover:#d3e7d3; --chip-on-ink:#18181b;
-  --wash:color-mix(in srgb,#218721 16%,transparent);
+  /* A grey group inside a sheet: --fill over the sheet, opaque, so a swipe
+     row's Delete cannot show through it. */
+  --group:color-mix(in srgb,#18181b 6%,var(--popover));
+  --row-grey:color-mix(in srgb,#18181b 11%,#ffffff);
   --link:#2563eb;
   --danger:#dc2626; --danger-ink:#b91c1c; --danger-tint:#fdeaea;
-  /* The red that carries white text (a red button, a swipe's Delete) stays red in dark:
-     white on dark's brighter red is 3.4:1, on this 4.8:1. Dark's --danger is for marks. */
+  /* The red that carries white text (a red button, a swipe's Delete) stays red
+     in dark: white on dark's brighter red is 3.4:1, on this 4.8:1. */
   --danger-fill:#dc2626;
-  --success:#218721; --success-ink:#1c731c; --success-tint:#e4f1e4;
+  --success:#16a34a; --success-ink:#147f3c; --success-tint:#e7f6ec;
   --info-ink:#1d4ed8; --info-tint:#e8eefc; --warning:#f59e0b;
-  /* AI output is indigo, its only job: an estimate a model made. */
+  /* AI output is indigo, its only job. */
   --ai-ink:#4f46e5; --ai-tint:color-mix(in srgb,#4f46e5 12%,#ffffff);
-  /* Macros are data, not decoration: one colour each, everywhere. */
-  --pro:#ff2d55; --carb:#30b0c7; --fat:#ff9500;
-  /* The app icon's gradient, for the first-run logo. */
-  --logo-top:#2e9e2e; --logo-bottom:#1b6f1b;
-  /* The tab bar's height above the safe area, for what floats over it. */
-  --tabbar-h:54px;
-  --ring:#18181b; --ring-halo:color-mix(in srgb,#218721 50%,transparent);
   --glass:color-mix(in srgb,#ffffff 80%,transparent);
   --shadow-menu:0 16px 40px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.07);
   --shadow-elevated:0 24px 60px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.07);
@@ -67,33 +58,38 @@
   --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r-card:14.4px; --r-sm:9px; --r-field:10.8px; --r-panel:21.6px;
   --ease-standard:cubic-bezier(.32,.72,0,1); --ease-out:cubic-bezier(.2,0,0,1); --ease-spring:cubic-bezier(.34,1.36,.64,1);
-  color-scheme:light; box-sizing:border-box;
+  /* The tab bar's height above the safe area, for what floats over it. */
+  --tabbar-h:54px;
+  color-scheme:light;
 }
 /* The Mac's Settings, where the sidebar would show (pointer and room): white page, grey box. */
 @media (min-width:750px) and (hover:hover) and (pointer:fine),(min-width:1201px){
   :root{--canvas:#ffffff;--card:#f7f7f7;--sep:color-mix(in srgb,#18181b 5%,transparent);--row-grey:color-mix(in srgb,#18181b 11%,#f7f7f7)}
 }
+/* Dark, twice: by the system unless the page pins light, and by data-theme. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --canvas:#000000; --card:#1c1c1e; --popover:#2c2c2e;
   --fg:#f5f5f7; --muted:#98989f; --faint:#636366;
   --sep:color-mix(in srgb,#f5f5f7 13%,transparent);
   --fill:color-mix(in srgb,#f5f5f7 14%,transparent); --fill-strong:color-mix(in srgb,#f5f5f7 20%,transparent);
+  --fill-press:color-mix(in srgb,#f5f5f7 24%,transparent);
   --track:color-mix(in srgb,#f5f5f7 18%,transparent);
-  --group:color-mix(in srgb,#f5f5f7 14%,var(--popover)); --press-grey:color-mix(in srgb,#f5f5f7 26%,transparent);
+  --group:color-mix(in srgb,#f5f5f7 14%,var(--popover));
   --row-hover:#2c2c2e; --row-press:#3a3a3c; --row-grey:#2c2c2e;
-  --chip-on:#2c2c2e; --chip-on-hover:#3a3a3c; --chip-on-ink:#73b373;
-  --brand-ink:#73b373; --mark:#73b373; --ring-halo:color-mix(in srgb,#73b373 50%,transparent);
+  --chip-on-ink:var(--brand-night);
+  --brand-ink:var(--brand-night); --mark:var(--brand-night);
+  --brand-pale:color-mix(in srgb,var(--brand) 22%,#1c1c1e);
   --wash:color-mix(in srgb,#f5f5f7 14%,transparent);
   --link:#409cff;
   --danger:#ff453a; --danger-ink:#ff6961; --danger-tint:color-mix(in srgb,#ff453a 18%,#1c1c1e);
-  --success:#218721; --success-ink:#73b373; --success-tint:color-mix(in srgb,#218721 22%,#1c1c1e);
+  --success:#30d158; --success-ink:#30d158; --success-tint:color-mix(in srgb,#30d158 16%,#1c1c1e);
   --info-ink:#409cff; --info-tint:color-mix(in srgb,#0a84ff 18%,#1c1c1e); --warning:#ff9f0a;
   --ai-ink:#a5b4fc; --ai-tint:color-mix(in srgb,#4f46e5 22%,#1c1c1e);
-  --pro:#ff375f; --carb:#40cbe0; --fat:#ff9f0a;
   --ring:#f5f5f7; --glass:color-mix(in srgb,#2c2c2e 80%,transparent);
   --shadow-menu:0 16px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.28),0 0 0 .5px rgba(255,255,255,.12);
   --shadow-elevated:0 24px 60px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.12);
   --shadow-chip:0 1px 3px rgba(0,0,0,.40); --thumb:#636366; --scrim:rgba(0,0,0,.6); color-scheme:dark}}
+/* On the dark Mac, dialogs sit on #3a3a3c, where night ink 2 reads 3.96:1: --muted lifts to 4.6:1. */
 @media (prefers-color-scheme:dark) and (min-width:750px) and (hover:hover) and (pointer:fine),(prefers-color-scheme:dark) and (min-width:1201px){
   :root:not([data-theme="light"]){--canvas:#1e1e1e;--card:#252525;--popover:#3a3a3c;--muted:#a5a5aa;--row-hover:#3a3a3c;--row-press:#48484a;--row-grey:#3a3a3c;--sep:color-mix(in srgb,#f5f5f7 5%,transparent);--glass:color-mix(in srgb,#3a3a3c 80%,transparent)}
 }
@@ -102,18 +98,19 @@
   --fg:#f5f5f7; --muted:#98989f; --faint:#636366;
   --sep:color-mix(in srgb,#f5f5f7 13%,transparent);
   --fill:color-mix(in srgb,#f5f5f7 14%,transparent); --fill-strong:color-mix(in srgb,#f5f5f7 20%,transparent);
+  --fill-press:color-mix(in srgb,#f5f5f7 24%,transparent);
   --track:color-mix(in srgb,#f5f5f7 18%,transparent);
-  --group:color-mix(in srgb,#f5f5f7 14%,var(--popover)); --press-grey:color-mix(in srgb,#f5f5f7 26%,transparent);
+  --group:color-mix(in srgb,#f5f5f7 14%,var(--popover));
   --row-hover:#2c2c2e; --row-press:#3a3a3c; --row-grey:#2c2c2e;
-  --chip-on:#2c2c2e; --chip-on-hover:#3a3a3c; --chip-on-ink:#73b373;
-  --brand-ink:#73b373; --mark:#73b373; --ring-halo:color-mix(in srgb,#73b373 50%,transparent);
+  --chip-on-ink:var(--brand-night);
+  --brand-ink:var(--brand-night); --mark:var(--brand-night);
+  --brand-pale:color-mix(in srgb,var(--brand) 22%,#1c1c1e);
   --wash:color-mix(in srgb,#f5f5f7 14%,transparent);
   --link:#409cff;
   --danger:#ff453a; --danger-ink:#ff6961; --danger-tint:color-mix(in srgb,#ff453a 18%,#1c1c1e);
-  --success:#218721; --success-ink:#73b373; --success-tint:color-mix(in srgb,#218721 22%,#1c1c1e);
+  --success:#30d158; --success-ink:#30d158; --success-tint:color-mix(in srgb,#30d158 16%,#1c1c1e);
   --info-ink:#409cff; --info-tint:color-mix(in srgb,#0a84ff 18%,#1c1c1e); --warning:#ff9f0a;
   --ai-ink:#a5b4fc; --ai-tint:color-mix(in srgb,#4f46e5 22%,#1c1c1e);
-  --pro:#ff375f; --carb:#40cbe0; --fat:#ff9f0a;
   --ring:#f5f5f7; --glass:color-mix(in srgb,#2c2c2e 80%,transparent);
   --shadow-menu:0 16px 40px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.28),0 0 0 .5px rgba(255,255,255,.12);
   --shadow-elevated:0 24px 60px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.12);
@@ -124,51 +121,54 @@
 /* Increase Contrast. Plain :root, so the dark blocks above still win there. */
 @media (prefers-contrast:more){:root{--muted:#3f3f46}}
 
-/* ==========================================================================
-   Base
-   ========================================================================== */
+/* =============================== part: base =============================== */
+:root{box-sizing:border-box}
 *,*::before,*::after{box-sizing:inherit}
-/* The slim bar on a transparent track. The gutter is reserved only where a
-   scrollbar takes up layout; touch platforms overlay theirs. */
-html{height:100%;-webkit-text-size-adjust:100%;
-  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent}
-@media (pointer:fine){html{scrollbar-gutter:stable}}
 /* 13px is the page's default (subheadline); rows, values and anything typed are 15. */
-body{margin:0;min-height:100%;background:var(--canvas);color:var(--fg);
-  font:400 13px/1.4 var(--sans);
-  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
-  overscroll-behavior-y:none}
-body.locked{overflow:hidden}
+body{background:var(--canvas);color:var(--fg);font:400 13px/1.4 var(--sans);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 /* Two quick taps on a control would otherwise zoom the page on iOS. The finger
    lands on the icon inside a button, so the descendants need it too, and the
    containers are covered as a backstop. WebKit resets the used value at every
-   overflow:auto or overflow:scroll element, so each scroller is named too.
-   Narrower values (pan-y on swipe rows, none on sheet handles) still win.
-   See ../CLAUDE.md, "Fix once". */
-button,input,select,textarea,a,label,[role="button"],
+   overflow:auto or overflow:scroll element, so each scroller is named: an
+   app adds its own (#ui, a table's scroller). Narrower values (pan-y on swipe
+   rows, none on sheet handles) still win. See ../CLAUDE.md, "Fix once". */
+button,input,select,textarea,a,label,summary,[role="button"],
 button *,label *,a *,
-main,#ui,#gate,.sheet-body,.menu,.wheel,.wheel *{touch-action:manipulation}
+main,.sheet-body,.menu,.menu *,.wheel,.wheel *{touch-action:manipulation}
 button{cursor:pointer;-webkit-appearance:none;appearance:none;border:0;background:none;padding:0}
-input{-webkit-appearance:none;appearance:none;border-radius:0}
 :focus{outline:none}
 /* The focus ring is the keyboard's alone: an ink outline with the brand halo
    outside it. A text field instead rings in the brand on any focus. */
 :focus-visible{outline:2px solid var(--ring);outline-offset:0;box-shadow:0 0 0 5px var(--ring-halo)}
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;box-shadow:none}
-/* Rows sit flush in a clipping card: the ring goes inside them, halo-less. */
-.card .cell:focus-visible,.card .fr:focus-visible{outline-offset:-2px;box-shadow:none}
-.alert:focus,.alert:focus-visible,.sheet:focus,.sheet:focus-visible,.menu:focus,.menu:focus-visible{outline:none;box-shadow:var(--shadow-elevated)}
-.menu:focus,.menu:focus-visible{box-shadow:var(--shadow-menu)}
 .hidden,[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-svg{display:block;flex:none}
+/* Lucide, drawn: 16px in text and buttons unless a component says otherwise. */
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .num{font-variant-numeric:tabular-nums}
 
-/* ==========================================================================
-   Navigation bar + large title (design.md §10). The glass arrives the moment
-   the title starts tucking under; blur(0px), not none, so it can animate.
-   ========================================================================== */
+/* =============================== part: phone ============================== */
+/* The page: one column that scrolls, between a nav bar and a tab bar. The
+   gutter is reserved only where a scrollbar takes up layout (touch platforms
+   overlay theirs), so a tab that scrolls and one that does not line up. */
+html{height:100%;-webkit-text-size-adjust:100%;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent}
+@media (pointer:fine){html{scrollbar-gutter:stable}}
+body{margin:0;min-height:100%;overscroll-behavior-y:none}
+body.locked{overflow:hidden}
+input{-webkit-appearance:none;appearance:none;border-radius:0}
+svg{display:block;flex:none}
+/* Opened by code, a dialog keeps its own shadow: the focus ring is not its edge. */
+.alert:focus,.alert:focus-visible,.sheet:focus,.sheet:focus-visible{outline:none;box-shadow:var(--shadow-elevated)}
+.menu:focus,.menu:focus-visible{outline:none;box-shadow:var(--shadow-menu)}
+/* Rows sit flush in a clipping card: the ring goes inside them, halo-less. */
+.card .cell:focus-visible,.pm button:focus-visible,.seg button:focus-visible{outline-offset:-3px;box-shadow:none}
+
+/* --- Navigation bar + large title (design.md §10). The glass arrives the
+   moment the title starts tucking under; blur(0px), not none, so it can
+   animate. --- */
 .navbar{position:fixed;top:0;left:0;right:0;z-index:40;padding-top:env(safe-area-inset-top,0px);
   -webkit-backdrop-filter:blur(0px) saturate(100%);backdrop-filter:blur(0px) saturate(100%);
   background:transparent;
@@ -183,7 +183,16 @@ svg{display:block;flex:none}
 .navbar .nt{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;
   opacity:0;transform:translateY(7px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
 .navbar.titled .nt{opacity:1;transform:none}
-
+/* The bar's own button: an icon-only gray circle, 44px to the finger. */
+.navbar .more{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:6px;width:32px;height:32px;border-radius:50%;
+  background:var(--fill);color:var(--fg);display:flex;align-items:center;justify-content:center;
+  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
+.navbar .more::before{content:"";position:absolute;inset:-6px}
+.navbar .more svg{width:18px;height:18px}
+@media (hover:hover){.navbar .more:hover{background:var(--fill-strong)}}
+.navbar .more:active{transform:scale(.97)}
+.navbar .more.due::after{content:"";position:absolute;top:-1px;right:-1px;width:9px;height:9px;
+  border-radius:50%;background:var(--warning);box-shadow:0 0 0 2px var(--canvas)}
 main{max-width:560px;margin:0 auto;
   padding:calc(env(safe-area-inset-top,0px) + 52px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 112px) max(16px,env(safe-area-inset-left,0px))}
 .big{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 4px 16px}
@@ -194,32 +203,31 @@ main{max-width:560px;margin:0 auto;
 .sync{font-size:13px;color:var(--muted);padding-bottom:4px;display:flex;align-items:center;gap:6px;flex:none}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
 
-/* ==========================================================================
-   Grouped lists: Settings' inset groups. A card is a fill a step off the
-   page, no edge and no shadow; rows tint, never move.
-   ========================================================================== */
+/* --- Grouped lists: Settings' inset groups. A card is a fill a step off the
+   page, no edge and no shadow; rows tint, never move. --- */
+/* Inset like the rows below it on both sides; a header's chip reaches the card's edge. */
 .shdr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
-  margin:24px 0 8px;padding:0 0 0 16px;font-size:13px;line-height:1.4;min-height:18px}
+  margin:24px 0 8px;padding:0 16px;font-size:13px;line-height:1.4;min-height:18px}
 .shdr .t{font-weight:600;color:var(--muted)}
 .shdr h2{margin:0;font:inherit}
 .shdr .x{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-/* A header's own control is a gray chip; its hit area reaches 44px tall. */
+/* A header's own control is a gray chip; its hit area reaches 44px tall. The
+   negative margin keeps the header the height it has without one. */
 .shdr button.x{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;
-  margin:-8px 0 -4px;border-radius:999px;background:var(--fill);color:var(--fg);font-weight:500;
+  margin:-8px -16px -4px 0;border-radius:999px;background:var(--fill);color:var(--fg);font-weight:500;
   transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
 .shdr button.x::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
 .shdr button.x svg{color:var(--muted)}
 @media (hover:hover){.shdr button.x:hover{background:var(--fill-strong)}}
 .shdr button.x:active{transform:scale(.97)}
 .foot{font-size:13px;line-height:1.4;color:var(--muted);margin:8px 16px 0}
-.foot.under-btn{margin:-2px 16px 14px}
 .note{font-size:13px;line-height:1.4;color:var(--fg);background:var(--wash);
   border-radius:var(--r-field);padding:12px 14px;margin:12px 0 0}
 .note b{font-weight:600}
-.err{color:var(--danger-ink)}
 .card{background:var(--card);border-radius:var(--r-card);overflow:hidden}
+/* Inside a sheet a group is a grey inset list, never the brand. */
 .sheet .card,.sheet .tile{background:var(--group)}
-.cell{display:flex;align-items:center;gap:12px;min-height:46px;padding:9px 16px;
+.cell{display:flex;align-items:center;gap:12px;min-height:44px;padding:9px 16px;
   position:relative;width:100%;text-align:left;font-size:15px;line-height:1.35}
 .cell+.cell::before,.cell+.sw::before,.sw+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;
   border-top:1px solid var(--sep);z-index:2}
@@ -228,34 +236,23 @@ main{max-width:560px;margin:0 auto;
 @media (max-width:300px){.cell{flex-wrap:wrap}.shdr{flex-wrap:wrap}.shdr button.x{margin-left:auto}}
 .cl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;letter-spacing:-.01em}
 .cv{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-/* As in Settings, the detail gives way before the label does. */
-#v-me .cl{flex:1 0 auto}
-#v-me .cv{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;line-height:1.4;font-weight:400;color:var(--muted)}
+/* After .cv and .sub, so a value or a second line can be the error. */
+.err{color:var(--danger-ink)}
 /* 40 hex characters, selectable in one tap. Hex has no 0/O or 1/l to confuse,
    so the one typeface reads it; tabular figures keep the columns. */
 .keyline{display:block;width:100%;color:var(--muted);word-break:break-all;
   font:500 13px/1.55 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.04em;
   -webkit-user-select:all;user-select:all}
 /* A pressable row on the page answers in the brand tint; inside a sheet's
-   grey group, in the grey's two depths. Never green inside a grey group. */
-@media (hover:hover){button.cell:hover,button.fr:hover{background:var(--row-hover)}
-  .sheet button.cell:hover,.sheet button.fr:hover{background:var(--fill-strong)}}
-button.cell:active,button.fr:active{background:var(--row-press)}
-.sheet button.cell:active,.sheet button.fr:active{background:var(--press-grey)}
-.chev{color:var(--faint);margin-right:-4px}
-.ud{color:var(--muted)}
-.empty{color:var(--muted);padding:14px 16px;margin:0;font-size:15px;line-height:1.5}
-/* An empty card: a glyph, a title, and at most one sentence (design.md §7.11). */
-.empty-st{display:flex;flex-direction:column;align-items:center;gap:6px;padding:32px 24px;text-align:center}
-.empty-st svg{color:var(--muted);margin-bottom:4px}
-.empty-st b{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em}
-.empty-st span{font-size:13px;line-height:1.4;color:var(--muted);max-width:320px}
-/* An action named in a row (Add, Export backup): ink, a weight up. The brand
-   is a fill or a mark, never body text. */
-.tintc{color:var(--fg);font-weight:500}
-.addrow svg{color:var(--fg)}
-/* A row's own value field, inline as in Settings: body size, the caret only.
-   16px wherever iOS would otherwise zoom into it. */
+   grey group, in the grey's two depths. Never the brand inside a grey group. */
+button.cell{transition:background-color .16s var(--ease-out)}
+@media (hover:hover){button.cell:hover{background:var(--row-hover)}
+  .sheet button.cell:hover{background:var(--fill-strong)}}
+button.cell:active{background:var(--row-press)}
+.sheet button.cell:active{background:var(--fill-press)}
+.chev{width:16px;height:16px;color:var(--faint);margin-right:-4px}
+/* A row's own value field, inline as in Settings: body size, the caret only. */
 .cin{flex:1;min-width:3em;border:0;background:none;text-align:right;font-size:15px;line-height:1.35;
   color:var(--fg);font-variant-numeric:tabular-nums;padding:0}
 .cin::placeholder{color:var(--faint)}
@@ -263,17 +260,27 @@ button.cell:active,button.fr:active{background:var(--row-press)}
 /* Read-only values in the secondary colour. opacity:1 undoes iOS's own
    faded disabled field, which in dark is dimmer than its unit. */
 .cin:disabled{color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:1}
-/* Wide enough for "kcal", the widest unit, so the values in a card end on one edge. */
-.unit{color:var(--muted);font-size:15px;flex:none;text-align:left;min-width:2.2em}
+/* A row's badge: a wash tile with its glyph in ink. */
+.ico{width:28px;height:28px;border-radius:8px;flex:none;display:inline-flex;
+  align-items:center;justify-content:center;background:var(--wash);color:var(--fg)}
+.ico svg{width:16px;height:16px}
+.ico.s18{width:18px;height:18px;border-radius:5px}
+.ico.s18 svg{width:12px;height:12px;stroke-width:2.25}
+.shdr .ico{margin-right:8px}
+/* An empty card: a glyph, a title, and at most one sentence (design.md §7.11). */
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:32px 24px;margin:0;text-align:center;color:var(--muted)}
+.empty svg{width:28px;height:28px;color:var(--muted);margin-bottom:4px}
+.empty b{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;color:var(--fg)}
+.empty span{font-size:13px;line-height:1.4;color:var(--muted);max-width:320px}
 
-/* ==========================================================================
-   Date navigator
-   ========================================================================== */
+/* --- Date navigator: a day, with the days either side --- */
 .datenav{display:flex;align-items:center;gap:6px;padding:6px 8px}
+/* Gray icon circles, 36px painted and 44px to the finger. */
 .arrow{position:relative;width:36px;height:36px;flex:none;border-radius:50%;background:var(--fill);color:var(--fg);
   display:flex;align-items:center;justify-content:center;
   transition:background-color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
 .arrow::after{content:"";position:absolute;inset:-4px}
+.arrow svg{width:18px;height:18px}
 @media (hover:hover){.arrow:hover:not(:disabled){background:var(--fill-strong)}}
 .arrow:active:not(:disabled){transform:scale(.97)}
 .arrow:disabled{opacity:.4;cursor:default}
@@ -283,6 +290,409 @@ button.cell:active,button.fr:active{background:var(--row-press)}
 .dlabel:active{background:var(--fill)}
 .dlabel span{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dlabel svg{color:var(--muted)}
+
+/* --- Segmented control: a pill trough, the chosen segment on a white thumb
+   that glides between them. --- */
+.seg{position:relative;display:flex;align-items:stretch;background:var(--track);border-radius:999px;padding:3px;
+  width:100%;height:32px;isolation:isolate}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;
+  background:var(--thumb);box-shadow:var(--shadow-chip);z-index:0;opacity:0;
+  transition:transform .4s var(--ease-standard),width .4s var(--ease-standard),opacity .16s var(--ease-out)}
+.seg.on .thumb{opacity:1}
+.seg button{position:relative;z-index:1;flex:1;min-width:0;border-radius:999px;padding:0 6px;
+  font-size:13px;line-height:1.4;font-weight:500;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .16s var(--ease-out),transform .1s var(--ease-out)}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed="true"]{color:var(--fg);font-weight:600}
+
+/* --- Switch (iOS's). On is the brand, as in Plumy. --- */
+.tgl{width:51px;height:31px;flex:none;border-radius:999px;background:var(--track);
+  position:relative;transition:background-color .26s var(--ease-standard)}
+.tgl[aria-checked="true"]{background:var(--primary)}
+.tgl span{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);
+  transition:transform .26s var(--ease-standard)}
+.tgl[aria-checked="true"] span{transform:translateX(20px)}
+
+/* --- Stepper: a value tile beside a gray capsule in two halves --- */
+.stepper{display:flex;align-items:center;gap:10px;flex:none}
+.cnt,.stepper input{width:58px;height:32px;flex:none;border:0;border-radius:var(--r-field);background:var(--fill);
+  display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;
+  font:600 15px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--fg);
+  transition:box-shadow .15s,color .18s}
+.stepper input:focus{box-shadow:0 0 0 2px var(--mark)}
+/* The painted pill stays 32px; each half's hit area reaches 6px above and
+   below it, a 44px band clear of the next row. */
+.pm{display:flex;background:var(--fill);border-radius:999px;flex:none}
+.pm button{position:relative;width:44px;height:32px;display:flex;align-items:center;justify-content:center;
+  color:var(--fg);transition:background-color .12s,opacity .16s}
+.pm button:first-child{border-radius:999px 0 0 999px}
+.pm button:last-child{border-radius:0 999px 999px 0}
+.pm button::before{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+.pm button+button{box-shadow:inset 1px 0 0 var(--sep)}
+@media (hover:hover){.pm button:hover:not(:disabled){background:var(--fill-strong)}}
+.pm button:active:not(:disabled){background:var(--fill-strong)}
+.pm button:disabled{cursor:default}
+.pm button:disabled svg,.pm button.txt:disabled{opacity:.4}
+.pm button.txt{font-size:15px;font-weight:600;letter-spacing:-.015em}
+.stepper.multi .pm button{width:39px}
+.stepper.multi .cnt{width:44px}
+/* Small phones: the row label keeps its space rather than an ellipsis. */
+@media (max-width:389px){
+  .stepper .cnt,.cell .stepper input{width:52px}
+  .pm button{width:40px}
+  .stepper.multi .cnt{width:38px}
+  .stepper.multi .pm button{width:34px}
+  .cell{gap:10px}
+}
+/* Page zoom (200% is 195px wide): the stepper drops under its label and spans the row. */
+@media (max-width:300px){.cell .stepper{flex:1 1 100%}.cell .stepper .pm{flex:1}.cell .stepper .pm button{flex:1;width:auto}}
+
+/* --- Tiles: a figure with its label, two to a row --- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border-radius:var(--r-card);padding:12px 14px;min-width:0}
+.tile span{display:block;font-size:13px;color:var(--muted);margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.04em 0 .08em;margin:-.04em 0 -.08em}
+
+/* --- Search: the one search box, a pill with its own clear button --- */
+.search{position:relative;display:flex;align-items:center;height:36px;max-width:420px;
+  background:var(--fill);border-radius:999px;color:var(--muted)}
+.search>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.search input{flex:1;min-width:0;width:100%;height:100%;border:0;background:none;border-radius:999px;
+  padding:0 38px;font-size:15px;font-weight:500;color:var(--fg);outline:none}
+.search input::placeholder{color:var(--faint)}
+.search input:focus{box-shadow:0 0 0 2px var(--mark)}
+.search .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;
+  background:var(--fill-strong);color:var(--muted);display:flex;align-items:center;justify-content:center}
+.search .clr::after{content:"";position:absolute;inset:-11px}
+.search .clr svg{width:12px;height:12px;stroke-width:2.5}
+/* Text entry is 16px below 768px and on touch, or iOS zooms into it. */
+@media (max-width:767px),(pointer:coarse){.cin,.search input,.stepper input{font-size:16px}}
+
+/* --- Buttons: four looks and no fifth (design.md §7.1). Capsules, no
+   shadow; a press is a scale. brand: the one primary action. gray: every
+   secondary and every cancel. ghost: text-like. red: destructive. --- */
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:36px;margin-top:14px;padding:0 22px;
+  border-radius:999px;background:var(--primary);color:var(--on-primary);
+  font-size:15px;line-height:1;font-weight:600;letter-spacing:-.015em;white-space:nowrap;text-align:center;
+  transition:background-color .16s var(--ease-out),color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
+.btn+.btn{margin-top:8px}
+.btn svg{width:16px;height:16px}
+@media (hover:hover){.btn:hover:not(:disabled){background:var(--primary-hover)}}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.gray{background:var(--fill);color:var(--fg)}
+@media (hover:hover){.btn.gray:hover:not(:disabled){background:var(--fill-strong)}}
+.btn.ghost{background:none;color:var(--muted)}
+@media (hover:hover){.btn.ghost:hover:not(:disabled){background:none;color:var(--fg)}}
+.btn.red{background:var(--danger-fill);color:#fff}
+@media (hover:hover){.btn.red:hover:not(:disabled){background:color-mix(in srgb,var(--danger-fill) 90%,#000)}}
+.btn span{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+/* Text-like: a destructive action at the foot of a sheet. */
+.btn-text{height:36px;padding:0 4px;font:600 15px/1 var(--sans);letter-spacing:-.015em;color:var(--link);white-space:nowrap}
+.btn-text.danger{color:var(--danger-ink)}
+@media (hover:hover){.btn-text:hover{text-decoration:underline}}
+/* An icon-only gray circle; 44px to the finger. */
+.mini{position:relative;width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;
+  color:var(--fg);background:var(--fill);border-radius:50%;transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
+.mini::after{content:"";position:absolute;inset:-8px}
+.mini svg{width:16px;height:16px}
+@media (hover:hover){.mini:hover{background:var(--fill-strong)}}
+.mini:active{transform:scale(.97)}
+
+/* --- Swipe-to-delete rows. Every gesture has a tap path: the row opens an
+   editor, and Delete is at its foot too. --- */
+.sw{position:relative;overflow:hidden;touch-action:pan-y}
+/* A held row opens its menu, not the text-selection callout. */
+.sw.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sw+.sw::before{content:"";position:absolute;top:0;left:16px;right:0;z-index:2;
+  border-top:1px solid var(--sep)}
+/* Hidden until a swipe starts: a row of fractional height lets the red edge
+   bleed past the row covering it, and a hidden button leaves the tab order. */
+.sw-act{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--danger-fill);color:#fff;
+  font-size:15px;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;justify-content:center;visibility:hidden}
+.sw.reveal .sw-act{visibility:visible}
+.sw-act:active{filter:brightness(.88)}
+.sw-in{position:relative;z-index:1;background:var(--card);
+  transition:transform .3s var(--ease-standard);will-change:transform}
+.sheet .sw-in{background:var(--group)}
+.sw-in>.cell::before{display:none}
+
+/* --- Tab bar: floating glass chrome. The current tab wears the brand. --- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);
+  -webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
+  box-shadow:inset 0 .5px 0 var(--sep);
+  padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+/* One equal column per tab, however many the app has. */
+.tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.tabbar button{position:relative;padding:7px 0 5px;color:var(--muted);font-size:11px;line-height:1.33;font-weight:500;
+  letter-spacing:.01em;display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:color .16s var(--ease-out)}
+.tabbar button[aria-current="page"]{color:var(--brand-ink);font-weight:600}
+.tabbar button[aria-current="page"] svg{stroke-width:2.25}
+.tabbar svg{width:24px;height:24px}
+.tabbar button.due::after{content:"";position:absolute;top:5px;left:calc(50% + 8px);width:8px;height:8px;
+  border-radius:50%;background:var(--warning);box-shadow:0 0 0 2px var(--popover)}
+/* Compact height (a phone in landscape): the bar goes inline and the large
+   title steps aside, as on iOS. */
+@media (orientation:landscape) and (max-height:500px){.big{display:none}.tabbar button{flex-direction:row;justify-content:center;gap:6px;padding:5px 0}.tabbar svg{width:20px;height:20px;order:-2}.tabbar button.due::after{position:static;flex:none;order:-1;align-self:flex-start;margin:-2px -3px 0 -11px}main{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}}
+
+/* --- Overlays: menus are glass, dialogs and sheets opaque (design.md §4.3) --- */
+.ov{position:fixed;inset:0;z-index:60;display:flex}
+.ov-back{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .3s var(--ease-out)}
+.ov-back.clear{background:transparent;transition:none}
+/* A context menu (press and hold) dims and blurs what is behind it, as iOS does. */
+.ov-back.dim{background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s var(--ease-out)}
+.ov.in .ov-back{opacity:1}
+/* Dismissing is a fade, and the page answers taps at once. */
+.ov.out,.ov.out *{pointer-events:none!important}
+
+/* Alert: centred everywhere, an opaque card with two capsules. */
+.alert-ov{align-items:center;justify-content:center;padding:24px}
+.alert{position:relative;width:min(320px,100%);border-radius:var(--r-panel);background:var(--popover);
+  box-shadow:var(--shadow-elevated);padding:20px;text-align:left;
+  opacity:0;transform:scale(.96);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.alert-ov.in .alert{opacity:1;transform:scale(1)}
+.alert-ov.out .alert{transform:scale(1);transition:opacity .2s var(--ease-out)}
+.alert-head b{display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em}
+.alert-head p{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+/* Two equal capsules, gray left and primary right; stacked, the answer on top. */
+.alert-acts{display:flex;gap:8px;margin-top:18px}
+.alert-acts .btn{flex:1 1 0;min-width:0;margin:0;padding:0 14px;overflow:hidden;text-overflow:ellipsis}
+.alert-acts.stack{flex-direction:column-reverse}
+.alert-acts.stack .btn{flex:none;width:100%}
+
+/* Menu: the glass surface, inset rows with a 42px gutter for the chosen
+   option's dot. A menu of actions runs its rows flush. */
+.menu-ov{pointer-events:none}
+.menu-ov .ov-back{pointer-events:auto}
+.menu{position:absolute;min-width:min(210px,calc(100vw - 24px));max-width:min(300px,calc(100vw - 24px));
+  padding:5px;border-radius:var(--r-card);overflow:hidden auto;max-height:min(440px,calc(100vh - 40px));
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent;
+  background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
+  box-shadow:var(--shadow-menu);pointer-events:auto;
+  opacity:0;transform:scale(.96);transition:opacity .16s var(--ease-out),transform .2s var(--ease-out)}
+.menu.in{opacity:1;transform:scale(1)}
+.menu-ov.out .menu{opacity:0;transform:scale(1);transition:opacity .16s var(--ease-out)}
+.mi{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:36px;
+  padding:9px 11px 9px 42px;border-radius:var(--r-sm);font-size:13px;line-height:1.3;text-align:left;color:var(--fg);
+  transition:background-color .12s var(--ease-out)}
+.mi.flush{padding-left:11px}
+@media (hover:hover){.mi:hover:not(:disabled){background:var(--fill)}}
+.mi:active:not(:disabled),.mi:focus-visible{background:var(--fill);outline:none;box-shadow:none}
+.mi .ind{position:absolute;left:11px;top:0;bottom:0;width:19px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.mi .ind .dot,.mi .ind i{width:7px;height:7px;border-radius:50%;background:var(--fg)}
+.mi[aria-checked="true"]{font-weight:500}
+.mi .lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A choice's detail, or why it is not available yet. */
+.mi .lab small{display:block;font-size:12px;line-height:1.4;font-weight:400;color:var(--muted);white-space:normal;margin-top:1px}
+.mi>svg{width:16px;height:16px;color:var(--muted)}
+.mi.dest,.mi.dest>svg{color:var(--danger-ink)}
+.mi:disabled{color:var(--faint);cursor:default}
+.mi:disabled .lab small{color:var(--faint)}
+.menu-title{padding:9px 11px 4px;font-size:11px;line-height:1.33;font-weight:600;letter-spacing:.01em;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-sep{height:1px;background:var(--sep);margin:5px 0}
+
+/* Sheets: docked to the foot on a phone, a centred dialog with room. A fixed
+   head and foot over a scrolling body, never taller than the screen. The
+   title sits top left; the footer holds the answer, gray then the brand; the
+   X appears only where nothing else closes. */
+.sheet-ov{align-items:flex-end;justify-content:center}
+.sheet{position:relative;width:100%;max-width:560px;background:var(--popover);
+  border-radius:var(--r-panel) var(--r-panel) 0 0;box-shadow:var(--shadow-elevated);
+  display:flex;flex-direction:column;
+  max-height:calc(100% - env(safe-area-inset-top,0px) - 12px);
+  transform:translateY(100%);transition:transform .3s var(--ease-standard);will-change:transform}
+.sheet.tall{height:calc(100% - env(safe-area-inset-top,0px) - 12px)}
+.sheet-ov.in .sheet{transform:translateY(0)}
+.grab-zone{padding-top:7px;touch-action:none;cursor:grab;flex:none}
+.grab{width:36px;height:5px;border-radius:999px;background:var(--track);margin:0 auto}
+.sheet-head{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;flex:none;
+  padding:6px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px));touch-action:none}
+/* The hairline appears once the body scrolls under the head. */
+.sheet-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;
+  background:var(--sep);opacity:0;transition:opacity .2s var(--ease-out)}
+.sheet-head.edge::after{opacity:1}
+.sheet-head h2{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-x{position:relative;width:30px;height:30px;border-radius:50%;flex:none;background:var(--fill);color:var(--fg);
+  display:flex;align-items:center;justify-content:center;transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
+.sheet-x::after{content:"";position:absolute;inset:-7px}
+.sheet-x svg{width:16px;height:16px}
+@media (hover:hover){.sheet-x:hover{background:var(--fill-strong)}}
+.sheet-x:active{transform:scale(.97)}
+.sheet-body{padding:4px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent}
+.sheet.has-foot .sheet-body{padding-bottom:16px}
+/* Two equal capsules, gray left and primary right; a destructive action is
+   red text at the far left. */
+.sheet-foot{display:flex;align-items:center;gap:8px;flex:none;
+  padding:12px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(20px,env(safe-area-inset-left,0px))}
+.sheet-foot .btn{flex:1 1 0;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis}
+.sheet-foot .btn-text{margin-right:auto;flex:none}
+@media (min-width:750px){
+  .sheet-ov{align-items:center;padding:24px}
+  .sheet{width:min(560px,calc(100vw - 48px));max-height:86vh;border-radius:var(--r-panel);
+    opacity:0;transform:scale(.98);transition:transform .3s var(--ease-standard),opacity .2s var(--ease-out)}
+  .sheet.tall{height:86vh}
+  .sheet-ov.in .sheet{opacity:1;transform:none}
+  .grab-zone{display:none}
+  .sheet-head{padding-top:14px;touch-action:auto}
+  .sheet-body{padding-bottom:20px}
+  .sheet-foot{padding-bottom:16px}
+}
+@media (max-width:359px){
+  .sheet-head,.sheet-body,.sheet-foot{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+}
+
+/* --- Date picker (UIDatePicker .inline): a month grid, and wheels for the
+   month and year behind its title. --- */
+.cal{-webkit-user-select:none;user-select:none}
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 12px}
+.cal-title{display:flex;align-items:center;gap:6px;padding:6px 10px;margin-left:-10px;border-radius:999px;
+  font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;transition:background-color .16s var(--ease-out)}
+@media (hover:hover){.cal-title:hover{background:var(--fill)}}
+.cal-title:active{background:var(--fill)}
+.cal-title svg{width:16px;height:16px;color:var(--muted);transition:transform .3s var(--ease-standard)}
+.cal.picking .cal-title{color:var(--brand-ink)}
+.cal.picking .cal-title svg{transform:rotate(180deg)}
+.cal.picking .cal-nav{visibility:hidden}
+.cal-nav{display:flex;gap:8px}
+.cal-nav button{position:relative;width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--fg);
+  display:flex;align-items:center;justify-content:center;
+  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
+.cal-nav button::after{content:"";position:absolute;inset:-4px}
+.cal-nav button svg{width:18px;height:18px}
+@media (hover:hover){.cal-nav button:hover:not(:disabled){background:var(--fill-strong)}}
+.cal-nav button:active:not(:disabled){transform:scale(.97)}
+.cal-nav button:disabled{opacity:.4;cursor:default}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
+.cal-dow i{font-size:11px;line-height:1.33;font-weight:600;letter-spacing:.01em;color:var(--muted);text-align:center;font-style:normal}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
+.cal-grid.slide-l{animation:sl .3s var(--ease-standard)}
+.cal-grid.slide-r{animation:sr .3s var(--ease-standard)}
+@keyframes sl{from{opacity:.2;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:.2;transform:translateX(-16px)}to{opacity:1;transform:none}}
+/* At most 44px wide, so the selection stays a circle on wide phones. */
+.cal-grid>*{position:relative;width:min(100%,44px);aspect-ratio:1;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;font-weight:400;
+  font-variant-numeric:tabular-nums;margin:0 auto;
+  transition:background-color .2s var(--ease-out),color .16s var(--ease-out),transform .1s var(--ease-out)}
+.cal-grid .pad{visibility:hidden}
+.cal-grid .dim{color:var(--faint)}
+.cal-grid .now{color:var(--brand-ink);font-weight:600}
+.cal-grid .now.dim{color:var(--faint)}
+.cal-grid .sel{background:var(--primary);color:var(--on-primary);font-weight:600}
+@media (hover:hover){.cal-grid button:not(:disabled):not(.sel):hover{background:var(--fill)}}
+.cal-grid button:not(:disabled):active{transform:scale(.97)}
+.cal-grid em{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--mark)}
+.cal-grid .sel em{background:var(--on-primary)}
+.cal-wheels{display:none;grid-template-columns:1.4fr 1fr;position:relative;align-items:center}
+.cal.picking .cal-wheels{display:grid}
+.cal.picking .cal-dow,.cal.picking .cal-grid{display:none}
+/* Wheel (UIPickerView) */
+.wheels{position:relative}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:50%;height:36px;
+  transform:translateY(-50%);border-radius:var(--r-sm);background:var(--fill);pointer-events:none}
+.wheel{height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:72px 0;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;
+  -webkit-mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent);
+  mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent)}
+/* Hidden, not styled: older iOS Safari ignores scrollbar-width. */
+.wheel::-webkit-scrollbar{display:none}
+.wheel i{display:flex;align-items:center;justify-content:center;height:36px;
+  scroll-snap-align:center;font-size:17px;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;
+  transition:color .16s var(--ease-out),opacity .16s var(--ease-out);opacity:.6}
+.wheel i.on{color:var(--fg);opacity:1;font-weight:600}
+.wheel i.off{opacity:.3}
+
+/* --- Toast: what just happened, at the foot above the tab bar, on glass.
+   width:max-content, or left:50% leaves it half the screen to grow into and
+   a short sentence wraps. --- */
+.hud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 12px);z-index:80;
+  display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:var(--r-card);
+  background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
+  box-shadow:var(--shadow-menu);color:var(--fg);
+  opacity:0;transform:translate(-50%,8px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);pointer-events:none}
+.hud.in{opacity:1;transform:translate(-50%,0)}
+.hud svg{flex:none;width:16px;height:16px}
+.hud .ok{color:var(--success)}
+.hud .warn{color:var(--danger)}
+.hud span{font-size:15px;line-height:1.35;font-weight:500;min-width:0}
+.spin{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Reduced motion: fades stay, movement goes. Spinners keep spinning. */
+@media (prefers-reduced-motion:reduce){
+  .sheet,.alert,.menu,.hud{transition:opacity .2s linear!important}
+  .sheet{transform:none;opacity:0}
+  .sheet-ov.in .sheet{opacity:1}
+  .alert,.alert-ov.in .alert,.menu,.menu.in{transform:none}
+  .hud,.hud.in{transform:translate(-50%,0)}
+  .ov-back,.seg .thumb,.sw-in,.tgl,.tgl span,.cal-title svg{transition:none!important}
+  .navbar .nt{transform:none;transition:opacity .2s linear}
+  .cal-grid.slide-l,.cal-grid.slide-r{animation:none}
+}
+}</style>
+<!-- /kit -->
+<style>
+/* Plus Jakarta Sans, self-hosted so the installed app opens with no signal
+   (fonts/OFL.txt). One variable file per subset covers 400 to 700. */
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(fonts/plus-jakarta-sans-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 700;font-display:swap;
+  src:url(fonts/plus-jakarta-sans-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* ==========================================================================
+   Calories on the kit (the block above, from ../kit): Plumy's language with
+   Calories' own forest green in the place of Plumy's yellow (design.md
+   §2.4). Below is only what is Calories' own; a rule here wins over the kit's.
+   ========================================================================== */
+:root{
+  --brand:#218721;
+  /* The brand is green, so it is also the success colour: on track, under target. One green. */
+  --success:var(--primary); --success-ink:var(--brand-ink); --success-tint:var(--brand-pale);
+  /* Macros are data, not decoration: one colour each, everywhere. */
+  --pro:#ff2d55; --carb:#30b0c7; --fat:#ff9500;
+  /* The app icon's gradient, for the first-run logo. */
+  --logo-top:#2e9e2e; --logo-bottom:#1b6f1b;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pro:#ff375f;--carb:#40cbe0;--fat:#ff9f0a}}
+:root[data-theme="dark"]{--pro:#ff375f;--carb:#40cbe0;--fat:#ff9f0a}
+/* Roots the kit cannot know by name (touch-action, ../CLAUDE.md "Fix once"). */
+#ui,#gate{touch-action:manipulation}
+.card .cell:focus-visible,.card .fr:focus-visible{outline-offset:-2px;box-shadow:none}
+
+/* ==========================================================================
+   Grouped lists, Calories' own
+   ========================================================================== */
+/* Rows a little taller than Settings' 44, for a finger on a food log. */
+.cell{min-height:46px}
+.foot.under-btn{margin:-2px 16px 14px}
+/* As in Settings, the detail gives way before the label does. */
+#v-me .cl{flex:1 0 auto}
+#v-me .cv{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* A food row presses as a list row does. */
+@media (hover:hover){button.fr:hover{background:var(--row-hover)}.sheet button.fr:hover{background:var(--fill-strong)}}
+button.fr:active{background:var(--row-press)}
+.sheet button.fr:active{background:var(--fill-press)}
+.ud{color:var(--muted)}
+/* A list with nothing in it yet, as one line. */
+.none{color:var(--muted);padding:14px 16px;margin:0;font-size:15px;line-height:1.5}
+/* An action named in a row (Add, Export backup): ink, a weight up. The brand
+   is a fill or a mark, never body text. */
+.tintc{color:var(--fg);font-weight:500}
+.addrow svg{color:var(--fg)}
+/* Wide enough for "kcal", the widest unit, so the values in a card end on one edge. */
+.unit{color:var(--muted);font-size:15px;flex:none;text-align:left;min-width:2.2em}
 
 /* ==========================================================================
    Day summary: ring + macros
@@ -328,32 +738,7 @@ button.cell:active,button.fr:active{background:var(--row-press)}
 .tag.me{background:var(--chip-on);color:var(--brand-ink)}
 .tag.est{background:var(--ai-tint);color:var(--ai-ink)}
 
-/* ==========================================================================
-   Segmented control: a pill trough, the chosen segment on a white thumb that
-   glides between them.
-   ========================================================================== */
-.seg{position:relative;display:flex;align-items:stretch;background:var(--track);border-radius:999px;padding:3px;
-  width:100%;height:32px;isolation:isolate}
-.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;
-  background:var(--thumb);box-shadow:var(--shadow-chip);z-index:0;opacity:0;
-  transition:transform .4s var(--ease-standard),width .4s var(--ease-standard),opacity .16s var(--ease-out)}
-.seg.on .thumb{opacity:1}
-.seg button{position:relative;z-index:1;flex:1;min-width:0;border-radius:999px;padding:0 6px;
-  font-size:13px;line-height:1.4;font-weight:500;color:var(--muted);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .16s var(--ease-out),transform .1s var(--ease-out)}
-.seg button:active{transform:scale(.97)}
-.seg button[aria-pressed="true"]{color:var(--fg);font-weight:600}
 .segwrap{padding:10px 16px}
-
-/* ==========================================================================
-   Tiles, charts
-   ========================================================================== */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--card);border-radius:var(--r-card);padding:12px 14px;min-width:0}
-.tile span{display:block;font-size:13px;color:var(--muted);margin-bottom:3px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile b{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
-  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.04em 0 .08em;margin:-.04em 0 -.08em}
 .tile b small{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
 .tile small.s{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chart{padding:14px 12px 10px}
@@ -371,52 +756,13 @@ button.cell:active,button.fr:active{background:var(--row-press)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 16px 12px;font-size:11px;line-height:1.33;letter-spacing:.01em;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
-/* ==========================================================================
-   Search: the one search box, a pill with its own clear button
-   ========================================================================== */
-.search{position:relative;display:flex;align-items:center;height:36px;max-width:420px;
-  background:var(--fill);border-radius:999px;color:var(--muted)}
-.search>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}
-.search input{flex:1;min-width:0;width:100%;height:100%;border:0;background:none;border-radius:999px;
-  padding:0 38px;font-size:15px;font-weight:500;color:var(--fg);outline:none}
-.search input::placeholder{color:var(--faint)}
-.search input:focus{box-shadow:0 0 0 2px var(--mark)}
-.search .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;
-  background:var(--fill-strong);color:var(--muted);display:flex;align-items:center;justify-content:center}
-.search .clr::after{content:"";position:absolute;inset:-11px}
-.search .clr svg{stroke-width:2.5}
-
-/* ==========================================================================
-   Buttons: four looks and no fifth (design.md §7.1). Capsules, no shadow; a
-   press is a scale. brand: the one primary action. gray: every secondary and
-   every cancel. ghost: text-like. red: destructive.
-   ========================================================================== */
-.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:36px;margin-top:14px;padding:0 22px;
-  border-radius:999px;background:var(--primary);color:var(--on-primary);
-  font-size:15px;line-height:1;font-weight:600;letter-spacing:-.015em;white-space:nowrap;text-align:center;
-  transition:background-color .16s var(--ease-out),color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
-.btn+.btn{margin-top:8px}
-@media (hover:hover){.btn:hover:not(:disabled){background:var(--primary-hover)}}
-.btn:active:not(:disabled){transform:scale(.97)}
-.btn:disabled{opacity:.4;cursor:default}
-.btn.gray{background:var(--fill);color:var(--fg)}
-@media (hover:hover){.btn.gray:hover:not(:disabled){background:var(--fill-strong)}}
-.btn.ghost{background:none;color:var(--muted)}
-@media (hover:hover){.btn.ghost:hover:not(:disabled){background:none;color:var(--fg)}}
-.btn.red{background:var(--danger-fill);color:#fff}
-@media (hover:hover){.btn.red:hover:not(:disabled){background:color-mix(in srgb,var(--danger-fill) 90%,#000)}}
-.btn span{overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-/* Text-like: a destructive action at the foot of a sheet. */
-.btn-text{height:36px;padding:0 4px;font:600 15px/1 var(--sans);letter-spacing:-.015em;color:var(--link);white-space:nowrap}
-.btn-text.danger{color:var(--danger-ink)}
-@media (hover:hover){.btn-text:hover{text-decoration:underline}}
 /* Quick actions at the top of Add food: tiles on the sheet. */
 .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 2px}
 .acts.two{grid-template-columns:1fr 1fr}
 .act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:var(--r-card);
   background:var(--group);color:var(--fg);font-size:13px;line-height:1.4;font-weight:500;
   transition:transform .1s var(--ease-out),background-color .16s var(--ease-out)}
-@media (hover:hover){.act:hover{background:var(--press-grey)}}
+@media (hover:hover){.act:hover{background:var(--fill-press)}}
 .act:active{transform:scale(.97)}
 .act span{white-space:nowrap}
 /* Four tiles still fit "Quick add" whole at 320: a narrow phone gives its
@@ -441,47 +787,8 @@ button.cell:active,button.fr:active{background:var(--row-press)}
 /* A long value wraps under its own column rather than squeezing the label. */
 .cell.wrapv .cl{flex:none}
 .cell.wrapv .cv{flex:1;min-width:0;white-space:normal}
-/* Text entry is 16px below 768px and on touch, or iOS zooms into it. */
-@media (max-width:767px),(pointer:coarse){.cin,.search input,.ta{font-size:16px}}
-
-/* ==========================================================================
-   Swipe-to-delete rows
-   ========================================================================== */
-.sw{position:relative;overflow:hidden;touch-action:pan-y}
-/* A held row opens its menu, not the text-selection callout. */
-.sw.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.sw+.sw::before{content:"";position:absolute;top:0;left:16px;right:0;z-index:2;
-  border-top:1px solid var(--sep)}
-/* Hidden until a swipe starts: a row of fractional height lets the red edge
-   bleed past the row covering it otherwise. */
-.sw-act{position:absolute;top:0;right:0;bottom:0;width:96px;background:var(--danger-fill);color:#fff;
-  font-size:15px;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;justify-content:center;visibility:hidden}
-.sw.reveal .sw-act{visibility:visible}
-.sw-act:active{filter:brightness(.88)}
-.sw-in{position:relative;z-index:1;background:var(--card);
-  transition:transform .3s var(--ease-standard);will-change:transform}
-.sheet .sw-in{background:var(--group)}
-.sw-in>.fr::before,.sw-in>.cell::before{display:none}
-
-/* ==========================================================================
-   Tab bar: floating glass chrome. The current tab wears the brand.
-   ========================================================================== */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);
-  -webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
-  box-shadow:inset 0 .5px 0 var(--sep);
-  padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-.tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
-.tabbar button{position:relative;padding:7px 0 5px;color:var(--muted);font-size:11px;line-height:1.33;font-weight:500;
-  letter-spacing:.01em;display:flex;flex-direction:column;align-items:center;gap:3px;
-  transition:color .16s var(--ease-out)}
-.tabbar button[aria-current="page"]{color:var(--brand-ink);font-weight:600}
-.tabbar button[aria-current="page"] svg{stroke-width:2.25}
-.tabbar svg{width:24px;height:24px}
-.tabbar button.due::after{content:"";position:absolute;top:5px;left:calc(50% + 8px);width:8px;height:8px;
-  border-radius:50%;background:var(--warning);box-shadow:0 0 0 2px var(--popover)}
-/* Compact height (a phone in landscape): the bar goes inline and the large
-   title steps aside, as on iOS. */
-@media (orientation:landscape) and (max-height:500px){.big{display:none}.tabbar button{flex-direction:row;justify-content:center;gap:6px;padding:5px 0}.tabbar svg{width:20px;height:20px;order:-2}.tabbar button.due::after{position:static;flex:none;order:-1;align-self:flex-start;margin:-2px -3px 0 -11px}main{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}}
+@media (max-width:767px),(pointer:coarse){.ta{font-size:16px}}
+.sw-in>.fr::before{display:none}
 
 /* ==========================================================================
    First run
@@ -498,115 +805,11 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 .gp{margin:0 4px 6px;font-size:15px;line-height:1.5;color:var(--muted)}
 .result{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 
-/* ==========================================================================
-   Overlays: menus are glass, dialogs and sheets opaque (design.md §4.3)
-   ========================================================================== */
-.ov{position:fixed;inset:0;z-index:60;display:flex}
-.ov-back{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .3s var(--ease-out)}
-.ov-back.clear{background:transparent;transition:none}
-.ov-back.dim{background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .2s var(--ease-out)}
-.ov.in .ov-back{opacity:1}
-/* Dismissing is a fade, and the page answers taps at once. */
-.ov.out,.ov.out *{pointer-events:none!important}
-
-/* --- Alert: centred everywhere, an opaque card with two capsules --- */
-.alert-ov{align-items:center;justify-content:center;padding:24px}
-.alert{position:relative;width:min(320px,100%);border-radius:var(--r-panel);background:var(--popover);
-  box-shadow:var(--shadow-elevated);padding:20px;text-align:left;
-  opacity:0;transform:scale(.96);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
-.alert-ov.in .alert{opacity:1;transform:scale(1)}
-.alert-ov.out .alert{transform:scale(1);transition:opacity .2s var(--ease-out)}
-.alert-head b{display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em}
-.alert-head p{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
-.alert-acts{display:flex;gap:8px;margin-top:18px}
-.alert-acts .btn{flex:1 1 0;min-width:0;margin:0;padding:0 14px}
-/* Stacked, the answer goes on top. */
-.alert-acts.stack{flex-direction:column-reverse}
-.alert-acts.stack .btn{flex:none;width:100%}
-
-/* --- Menu: the glass surface, inset rows with an indicator gutter --- */
-.menu-ov{pointer-events:none}
-.menu-ov .ov-back{pointer-events:auto}
-.menu{position:absolute;min-width:min(210px,calc(100vw - 24px));max-width:min(300px,calc(100vw - 24px));
-  padding:5px;border-radius:var(--r-card);overflow:hidden auto;max-height:min(440px,calc(100vh - 40px));
-  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent;
-  background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
-  box-shadow:var(--shadow-menu);pointer-events:auto;
-  opacity:0;transform:scale(.96);transition:opacity .16s var(--ease-out),transform .2s var(--ease-out)}
-.menu.in{opacity:1;transform:scale(1)}
-.menu-ov.out .menu{opacity:0;transform:scale(1);transition:opacity .16s var(--ease-out)}
-.menu-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:36px;
-  padding:9px 11px 9px 42px;border-radius:var(--r-sm);font-size:13px;line-height:1.3;text-align:left;color:var(--fg)}
-.menu-item.flush{padding-left:11px}
-@media (hover:hover){.menu-item:hover:not(:disabled){background:var(--fill)}}
-.menu-item:active:not(:disabled),.menu-item:focus-visible{background:var(--fill);outline:none;box-shadow:none}
-.menu-item .ind{position:absolute;left:11px;top:0;bottom:0;width:19px;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.menu-item .ind i{width:7px;height:7px;border-radius:50%;background:var(--fg)}
-.menu-item[aria-checked="true"]{font-weight:500}
-.menu-item .lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.menu-item .lab small{display:block;font-size:12px;line-height:1.4;font-weight:400;color:var(--muted);white-space:normal;margin-top:1px}
-.menu-item>svg{color:var(--muted)}
-.menu-item.dest,.menu-item.dest>svg{color:var(--danger-ink)}
-.menu-item:disabled{color:var(--faint);cursor:default}
-.menu-item:disabled .lab small{color:var(--faint)}
-.menu-title{padding:9px 11px 4px;font-size:11px;line-height:1.33;font-weight:600;letter-spacing:.01em;color:var(--muted);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.menu-sep{height:1px;background:var(--sep);margin:5px 0}
-
-/* --- Sheets: docked to the foot on a phone, a centred dialog with room.
-   The title sits top left; a footer holds the answer, gray then the brand;
-   the X appears only where nothing else closes. --- */
-.sheet-ov{align-items:flex-end;justify-content:center}
-.sheet{position:relative;width:100%;max-width:560px;background:var(--popover);
-  border-radius:var(--r-panel) var(--r-panel) 0 0;box-shadow:var(--shadow-elevated);
-  display:flex;flex-direction:column;
-  max-height:calc(100% - env(safe-area-inset-top,0px) - 12px);
-  transform:translateY(100%);transition:transform .3s var(--ease-standard);will-change:transform}
-.sheet.tall{height:calc(100% - env(safe-area-inset-top,0px) - 12px)}
-.sheet-ov.in .sheet{transform:translateY(0)}
-.grab-zone{padding-top:7px;touch-action:none;cursor:grab;flex:none}
-.grab{width:36px;height:5px;border-radius:999px;background:var(--track);margin:0 auto}
-.sheet-head{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;flex:none;
-  padding:6px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px));touch-action:none}
-/* The hairline appears once the body scrolls under the head. */
-.sheet-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5px;
-  background:var(--sep);opacity:0;transition:opacity .2s var(--ease-out)}
-.sheet-head.edge::after{opacity:1}
-.sheet-head h2{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* The X, only where nothing else closes. */
-.sheet-x{position:relative;width:30px;height:30px;border-radius:50%;flex:none;background:var(--fill);color:var(--fg);
-  display:flex;align-items:center;justify-content:center;transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
-.sheet-x::after{content:"";position:absolute;inset:-7px}
-.sheet-x svg{width:16px;height:16px}
-@media (hover:hover){.sheet-x:hover{background:var(--fill-strong)}}
-.sheet-x:active{transform:scale(.97)}
-.sheet-body{padding:4px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px));
-  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;
-  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 20%,transparent) transparent}
-.sheet.has-foot .sheet-body{padding-bottom:16px}
-/* Two equal capsules, gray left and primary right; a destructive action is
-   red text at the far left. */
-.sheet-foot{display:flex;align-items:center;gap:8px;flex:none;
-  padding:12px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(20px,env(safe-area-inset-left,0px))}
-.sheet-foot .btn{flex:1 1 0;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis}
-.sheet-foot .btn-text{margin-right:auto;flex:none}
-@media (min-width:750px){
-  .sheet-ov{align-items:center;padding:24px}
-  .sheet{width:min(560px,calc(100vw - 48px));max-height:86vh;border-radius:var(--r-panel);
-    opacity:0;transform:scale(.98);transition:transform .3s var(--ease-standard),opacity .2s var(--ease-out)}
-  .sheet.tall{height:86vh}
-  .sheet-ov.in .sheet{opacity:1;transform:none}
-  .grab-zone{display:none}
-  .sheet-head{padding-top:14px;touch-action:auto}
-  .sheet-body{padding-bottom:20px}
-  .sheet-foot{padding-bottom:16px}
-}
+/* A narrow phone: four tiles still fit "Quick add" whole at 320, and four
+   meals fit one segmented control. */
 @media (max-width:359px){
-  .sheet-head,.sheet-body,.sheet-foot{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .acts.four{gap:4px}
   .acts.four .act{padding-left:0;padding-right:0}
-  /* Four meals in one control: "Breakfast" in 600 needs the segment's padding. */
   .seg button{padding:0 2px}
 }
 
@@ -638,97 +841,13 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 .cam .msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:15px;font-weight:500;
   text-shadow:0 1px 3px rgba(0,0,0,.6)}
 
-/* Toast: what just happened, at the foot above the tab bar, on glass. */
-/* width:max-content, or left:50% leaves it half the screen to grow into and a
-   short sentence wraps. */
-.hud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 12px);z-index:80;
-  display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:var(--r-card);
-  background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);
-  box-shadow:var(--shadow-menu);color:var(--fg);
-  opacity:0;transform:translate(-50%,8px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);pointer-events:none}
-.hud.in{opacity:1;transform:translate(-50%,0)}
-.hud svg{flex:none;width:16px;height:16px}
-.hud .ok{color:var(--success)}
-.hud .warn{color:var(--danger)}
-.hud span{font-size:15px;line-height:1.35;font-weight:500;min-width:0}
-.spin{animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* Calendar (UIDatePicker .inline, from Habits) */
-.cal{-webkit-user-select:none;user-select:none}
-.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 12px}
-.cal-title{display:flex;align-items:center;gap:6px;padding:6px 10px;margin-left:-10px;border-radius:999px;
-  font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;transition:background-color .16s var(--ease-out)}
-@media (hover:hover){.cal-title:hover{background:var(--fill)}}
-.cal-title:active{background:var(--fill)}
-.cal-title svg{color:var(--muted);transition:transform .3s var(--ease-standard)}
-.cal.picking .cal-title{color:var(--brand-ink)}
-.cal.picking .cal-title svg{transform:rotate(180deg)}
-.cal.picking .cal-nav{visibility:hidden}
-.cal-nav{display:flex;gap:8px}
-.cal-nav button{position:relative;width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--fg);
-  display:flex;align-items:center;justify-content:center;
-  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out),opacity .16s var(--ease-out)}
-.cal-nav button::after{content:"";position:absolute;inset:-4px}
-@media (hover:hover){.cal-nav button:hover:not(:disabled){background:var(--fill-strong)}}
-.cal-nav button:active:not(:disabled){transform:scale(.97)}
-.cal-nav button:disabled{opacity:.4;cursor:default}
-.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
-.cal-dow i{font-size:11px;line-height:1.33;font-weight:600;letter-spacing:.01em;color:var(--muted);text-align:center;font-style:normal}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
-.cal-grid.slide-l{animation:sl .3s var(--ease-standard)}
-.cal-grid.slide-r{animation:sr .3s var(--ease-standard)}
-@keyframes sl{from{opacity:.2;transform:translateX(16px)}to{opacity:1;transform:none}}
-@keyframes sr{from{opacity:.2;transform:translateX(-16px)}to{opacity:1;transform:none}}
-/* At most 44px wide, so the selection stays a circle on wide phones. */
-.cal-grid>*{position:relative;width:min(100%,44px);aspect-ratio:1;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:400;
-  font-variant-numeric:tabular-nums;margin:0 auto;
-  transition:background-color .2s var(--ease-out),color .16s var(--ease-out),transform .1s var(--ease-out)}
-.cal-grid .pad{visibility:hidden}
-.cal-grid .dim{color:var(--faint)}
-.cal-grid .now{color:var(--brand-ink);font-weight:600}
-.cal-grid .now.dim{color:var(--faint)}
-.cal-grid .sel{background:var(--primary);color:var(--on-primary);font-weight:600}
-@media (hover:hover){.cal-grid button:not(:disabled):not(.sel):hover{background:var(--fill)}}
-.cal-grid button:not(:disabled):active{transform:scale(.97)}
-.cal-grid em{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
-  width:5px;height:5px;border-radius:50%;background:var(--mark)}
-.cal-grid .sel em{background:var(--on-primary)}
-.cal-wheels{display:none;grid-template-columns:1.4fr 1fr;position:relative;align-items:center}
-.cal.picking .cal-wheels{display:grid}
-.cal.picking .cal-dow,.cal.picking .cal-grid{display:none}
-
-/* Wheel (UIPickerView) */
-.wheels{position:relative}
-.wheels::before{content:"";position:absolute;left:0;right:0;top:50%;height:36px;
-  transform:translateY(-50%);border-radius:var(--r-sm);background:var(--fill);pointer-events:none}
-.wheel{height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:72px 0;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;position:relative;
-  -webkit-mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent);
-  mask-image:linear-gradient(transparent,#000 26%,#000 74%,transparent)}
-/* Hidden, not styled: older iOS Safari ignores scrollbar-width. */
-.wheel::-webkit-scrollbar{display:none}
-.wheel i{display:flex;align-items:center;justify-content:center;height:36px;
-  scroll-snap-align:center;font-size:17px;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;
-  transition:color .16s var(--ease-out),opacity .16s var(--ease-out);opacity:.6}
-.wheel i.on{color:var(--fg);opacity:1;font-weight:600}
-.wheel i.off{opacity:.3}
 /* Birthday: three wheels open inline under their row, as Health asks for a
    date of birth. The value takes the brand while its wheels are open. */
 .bday{display:grid;align-items:center;column-gap:4px;padding:2px 0}
 .cell[aria-expanded="true"] .cv{color:var(--brand-ink)}
 
-/* Reduced motion: fades stay, movement goes. Spinners keep spinning. */
 @media (prefers-reduced-motion:reduce){
-  .sheet,.alert,.menu,.hud{transition:opacity .2s linear!important}
-  .sheet{transform:none;opacity:0}
-  .sheet-ov.in .sheet{opacity:1}
-  .alert,.alert-ov.in .alert,.menu,.menu.in{transform:none}
-  .hud,.hud.in{transform:translate(-50%,0)}
-  .seg .thumb,.sw-in,.bar span,.ring .val,.cal-title svg{transition:none!important}
-  .navbar .nt{transform:none;transition:opacity .2s linear}
-  .cal-grid.slide-l,.cal-grid.slide-r{animation:none}
+  .bar span,.ring .val{transition:none!important}
 }
 </style>
 </head>
@@ -974,7 +1093,7 @@ const CAM_SVG=ico("camera",16);
 /* A spinner is status, so it keeps turning even with reduced motion. */
 const SPIN=ico("loader-circle",16,"spin");
 /* An empty card: a glyph, a title, and at most one sentence (design.md §7.11). */
-const emptyState=(glyph,title,text)=>el("div","empty-st",ico(glyph,28)+`<b>${esc(title)}</b>`+(text?`<span>${esc(text)}</span>`:""));
+const emptyState=(glyph,title,text)=>el("div","empty",ico(glyph,28)+`<b>${esc(title)}</b>`+(text?`<span>${esc(text)}</span>`:""));
 
 /* ==========================================================================
    Body maths
@@ -1364,7 +1483,7 @@ function menu(anchor,items,{dim}={}){
   items.forEach(it=>{
     if(it.separator){const sp=el("div","menu-sep");sp.setAttribute("role","separator");m.appendChild(sp);return}
     if(it.title){m.appendChild(el("div","menu-title",esc(it.title)));return}
-    const b=el("button","menu-item"+(choice?"":" flush")+(it.destructive?" dest":"")+(it.selected?" sel":""));
+    const b=el("button","mi"+(choice?"":" flush")+(it.destructive?" dest":"")+(it.selected?" sel":""));
     b.type="button";
     if(it.selected!==undefined){b.setAttribute("role","menuitemradio");b.setAttribute("aria-checked",String(!!it.selected))}
     else b.setAttribute("role","menuitem");
@@ -2582,7 +2701,7 @@ function openReview({rows,meal="s",k,note,photo,onAdded}){
       b.type="button";
       card.appendChild(swipeRow(b,()=>rowMenu(b,x),()=>remove(x)));
     }
-    if(!list.length)card.appendChild(el("p","empty","Nothing left to add."));
+    if(!list.length)card.appendChild(el("p","none","Nothing left to add."));
     else card.appendChild(el("div","cell",`<span class="cl" style="font-weight:600">Total</span><span class="cv">${kc(list.reduce((a,x)=>a+kcalOf(x),0))} kcal</span>`));
   }
   function remove(x){const i=list.indexOf(x);if(i>=0)list.splice(i,1);draw()}
@@ -3536,7 +3655,7 @@ function renderProgress(){
     b.type="button";
     wl.appendChild(swipeRow(b,()=>openWeight(w.k),()=>{setWeight(w.k,0);renderAll();hud("Deleted")}));
   }
-  if(!recent.length)wl.appendChild(el("p","empty","None yet."));
+  if(!recent.length)wl.appendChild(el("p","none","None yet."));
 }
 $("rangeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;haptic();range=+b.dataset.r;renderProgress()});
 $("logWeight").addEventListener("click",()=>openWeight(todayKey(),{focus:true}));
