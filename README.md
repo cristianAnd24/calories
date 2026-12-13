@@ -9,9 +9,17 @@ build step, no framework, no email or password.
   losing fat, maintaining, or building muscle, at a steady or faster pace.
 - Protein is set by body weight (1.8–2.0 g/kg); fat is 30% of calories and
   carbs fill the rest. Targets follow your latest weigh-in.
-- Log food from 12,700 USDA foods, by barcode (Open Food Facts), from foods the
-  group has added, as a quick number, from recipes you cook and portion, or
-  from saved meals.
+- **Say it.** Tap the mic and say what you ate, or, while cooking, what you
+  just put in the pot, in whatever unit you used: "200 grams of cream", "a cup
+  of milk", "two tablespoons of olive oil". It goes in at once, with Undo.
+- **Cook.** A dish collects its ingredients as they go in, one at a time,
+  over as long as the cooking takes. When it is done, log all of it, a number
+  of servings, or a weighed portion; it is saved as a recipe either way.
+- **Weigh or measure liquids.** Grams, ml, cups and spoons all convert, using
+  each food's density, and a weighed liquid shows its volume too.
+- Log food from 12,700 USDA foods, by barcode or QR code (Open Food Facts),
+  from foods the group has added, as a quick number, from recipes, or from
+  saved meals.
 - Weight trend, calories per day, and vitamins and minerals with an honest note
   of how much of the day's food actually reports them.
 
@@ -69,22 +77,37 @@ back by lowering `uses` on their invite.
 Optional. Without it the app says AI is off and everything else (search,
 barcode scanning, quick add, recipes, sync) works exactly the same.
 
-- **Describe** — say or type what you ate ("2 scrambled eggs, a slice of toast
-  with butter and a flat white"); it comes back as separate foods with amounts,
-  matched to the USDA foods or to your own foods, recipes and saved meals.
-  Nothing is saved until you check it.
+- **Log food by voice** — tap the mic and say what you ate ("2 scrambled eggs,
+  a slice of toast with butter and a flat white"); it comes back as separate
+  foods with amounts, matched to the USDA foods or to your own foods, recipes
+  and saved meals, and is added straight away. What the AI heard is shown with
+  it, any row can be changed, and Undo takes the whole lot back. Type instead
+  works the same way.
+- **Cooking** — while a dish is on the go, the mic adds ingredients to it,
+  each as said: a weight, a volume, spoons, pieces. The amount is kept as said,
+  and grams are worked out on the server from the number, the unit and the
+  food's density (a cup is the 250 ml Canadian measuring cup), not taken from
+  the AI's own arithmetic.
 - **Describe a recipe or a meal** — dictate the ingredients and the recipe or
   saved-meal editor opens already filled in.
 - **Read the label** — photograph a nutrition label in the new-food editor and
   the numbers are filled in for you to check.
 - **Photo of a plate** — a rough estimate of what is on it, marked as one.
 
-Dictation itself is the iPhone keyboard's microphone, so it is free and private
-to the phone. What reaches the AI is the text or the photo, plus, so it can
+**Voice.** The app's mic records a short clip on the phone (16 kHz mono WAV,
+written by the page itself) and sends it to the AI, which hears it and reads
+it in one step. An iPhone app on the home screen has no speech recognition of
+its own (WebKit bug 225298), so this is the only way a mic button can work
+there. A clip starts with the tap, stops on a second tap or a second and a
+half after you stop talking, is cut at 30 seconds, and the mic is let go of
+at once. Only Gemini can hear a recording; with Claude, typing still works.
+
+What reaches the AI is the recording, the text or the photo, plus, so it can
 match them, the names of your recipes, your saved meals and the group's foods
 (up to 150 names). A description or a plate photo also sends your local day
-and time and the meal you are adding to. A label photo goes on its own.
-English, French and Romanian are all expected, mixed or not.
+and time and the meal you are adding to; a cooking clip sends the dish's name
+and what is already in it. A label photo goes on its own. English, French and
+Romanian are all expected, mixed or not.
 
 **How it works.** The app calls one Supabase Edge Function,
 `supabase/functions/cal-ai/index.ts`, with the person's sync key. The function
@@ -159,7 +182,8 @@ moment." Every attempt still counts towards the person's 60 a day.
    curl -s -X POST https://akiqlzvsaefyxlzsxrjw.supabase.co/functions/v1/cal-ai \
      -d '{"key":"YOUR_SYNC_KEY","task":"status"}'
    ```
-   `{"configured":true,"provider":"gemini",…}` means AI is on; `false` means
+   `{"configured":true,"provider":"gemini","hears":true,…}` means AI is on and
+   can take recordings; `false` means
    step 4 is missing. `not_configured` means step 1 is missing or the database
    refused the function's keys (the function's log names each refused key). A
    `NOT_FOUND` reply means step 2 is missing. A status check never counts.
@@ -211,8 +235,9 @@ model, tokens), never the key or what was said.
   (2021–2023), public domain. 12,728 foods, 20 nutrients per 100 g, household
   portions. Rebuild with `tools/build_foods.py` (instructions inside). After
   changing it, bump `CACHE` in `sw.js`.
-- Barcodes — [Open Food Facts](https://world.openfoodfacts.org), ODbL, looked
-  up live and saved to the group's foods.
+- Barcodes and QR codes — [Open Food Facts](https://world.openfoodfacts.org),
+  ODbL, looked up live and saved to the group's foods. A QR code is read when
+  it carries a GS1 product number (`…/01/<GTIN>`), as packs are starting to.
 - `vendor/zxing-0.21.3.min.js` — the ZXing barcode decoder (Apache 2.0),
   vendored so scanning works offline. Phones with a built-in barcode detector
   use that instead.

@@ -245,10 +245,11 @@ const focused = (page, sel) => page.waitForFunction(sel => {
 const mealChip = (page, i) => page.locator("#meals .shdr button.x").nth(i);
 const mealCard = (page, i) => page.locator("#meals > .card").nth(i);
 
-/* Add food on Breakfast. The picker focuses its search a moment after opening; waiting for that keeps
-   the focus from landing later, on top of whatever opens next. */
+/* Add food from the dock's search (the meal the time of day suggests, Dinner at 15:00). The picker
+   focuses its search a moment after opening; waiting for that keeps the focus from landing later, on top
+   of whatever opens next. */
 async function openPicker(page) {
-  await press(page, mealCard(page, 0).locator(".addrow"));
+  await page.click("#dkSearch");
   await sheets(page, 1);
   await focused(page, "#ui .sheet-ov.in .search input");
 }
@@ -269,6 +270,59 @@ async function swipeLeft(page, loc) {
   await page.mouse.down();
   for (let i = 1; i <= 8; i++) await page.mouse.move(x - i * 20, y);
   await page.mouse.up();
+}
+
+/* ---- Voice and cooking ----
+   The AI function, answered here as it would shape its replies: status says Gemini is on and can hear,
+   and each task gets a fixed reply. A sync key is set in memory (the AI needs one) with sync itself
+   switched off, so nothing else goes out. */
+const per100 = (kcal, protein, carbs, fat) => ({ kcal, protein, carbs, fat, fiber: 0, sugar: 0, satfat: 0, sodium: 0 });
+const LOG_REPLY = { heard: "a banana and 250 ml of milk", meal: "s", note: "", items: [
+  { name: "Banana", search: "bananas raw", amount: "1", qty: 1, unit: "piece", density: 0, liquid: false, grams: 118, count: 1,
+    per100: per100(89, 1.1, 22.8, 0.3), confidence: "high" },
+  { name: "Milk", search: "milk whole", amount: "250 ml", qty: 250, unit: "ml", density: 1.03, liquid: true, grams: 257.5, count: 0,
+    per100: per100(61, 3.2, 4.8, 3.3), confidence: "high" }] };
+const COOK_REPLY = { heard: "2 tablespoons of olive oil and a teaspoon of garam masala", dish: "", note: "", items: [
+  { name: "Olive oil", search: "oil olive", amount: "2 tbsp", qty: 2, unit: "tbsp", density: 0.92, liquid: true, grams: 27.6, count: 0,
+    per100: per100(884, 0, 0, 100), confidence: "high" },
+  { name: "Garam masala", search: "garam masala spice", amount: "1 tsp", qty: 1, unit: "tsp", density: 0.4, liquid: false, grams: 2, count: 0,
+    per100: per100(379, 15, 45, 15), confidence: "medium" }] };
+async function aiOn(page, replies) {
+  await page.route(/\/functions\/v1\/cal-ai/, route => {
+    let b = {};
+    try { b = JSON.parse(route.request().postData() || "{}"); } catch (e) { /* not JSON */ }
+    const r = b.task === "status" ? { configured: true, provider: "gemini", hears: true, used: 3, limit: 60 }
+      : Object.assign({}, replies[b.task] || {}, { provider: "gemini", used: 4, limit: 60 });
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(r) });
+  });
+  await page.evaluate(() => { S.key = "a".repeat(40); syncNow = async () => {}; schedule = () => {}; });
+}
+/* No microphone in a headless browser. Listening is a mic that never answers; a finished take is the
+   app's own take function standing in, ending at once with a recording. */
+const silentMic = page => page.evaluate(() => {
+  /* Playwright's WebKit on Windows has no Web Audio at all (iPhone Safari has): a stand-in is enough
+     for a take that is waiting on its mic. */
+  if (!window.AudioContext) window.AudioContext = class { constructor() { this.sampleRate = 48000; } resume() { return Promise.resolve(); } close() {} };
+  const md = navigator.mediaDevices || {};
+  md.getUserMedia = () => new Promise(() => {});
+  if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: md });
+});
+const fakeTake = page => page.evaluate(() => {
+  startTake = ({ onEnd }) => { setTimeout(() => onEnd({ wav: "UklGRiQAAABXQVZF", ms: 1800 }), 30); return { stop() {}, cancel() {} }; };
+});
+/* A dish on the go: butter chicken, six ingredients in, the cream weighed. */
+async function seedDish(page) {
+  await usdaReady(page);
+  await page.evaluate(() => {
+    const row = (id, name, q, unit, extra = {}) => {
+      const it = usdaItem(USDA_BY_ID.get(id)), g = unit === "g" ? q : q * it.portions.find(p => p[0] === unit)[1];
+      return Object.assign({ id: uid(), name, ref: it.ref, n: it.n, g: Math.round(g * 10) / 10, q, u: unit }, extra);
+    };
+    S.cook = { id: "dish", name: "Butter chicken", started: Date.now() - 25 * 60000, t: Date.now(), items: [
+      row(173627, "Chicken thighs", 700, "g"), row(173410, "Butter", 30, "g"), row(170000, "Onion", 1, "1 large"),
+      row(169230, "Garlic", 1, "3 cloves"), row(170501, "Crushed tomatoes", 400, "g"), row(170859, "Heavy cream", 200, "g", { d: 1, lq: 1 }) ] };
+    saveLocal(); cookChanged();
+  });
 }
 
 /* Every state ends with its web fonts in, whatever the machine's load. */
@@ -385,7 +439,7 @@ module.exports = {
       await park(page);
     } },
     { name: "nutrition", run: async page => {
-      await press(page, page.locator("#nutriRow"));
+      await press(page, page.locator("#summary .sum2"));
       await sheets(page, 1);
       await park(page);
     } },
@@ -402,13 +456,80 @@ module.exports = {
       await page.waitForTimeout(300);
       await park(page);
     } },
-    /* AI: the Describe sheet needs no network to open (with no key the status check answers at once). */
-    { name: "describe", run: async page => {
-      await openPicker(page);
-      await topSheet(page).locator('.act[data-a="describe"]').click();
+    /* ---- Voice ---- */
+    { name: "voice-listening", run: async page => {
+      await aiOn(page, {});
+      await silentMic(page);
+      await page.click("#dkMic");
+      await sheets(page, 1);
+      await page.evaluate(() => document.querySelector("#ui .vwrap").style.setProperty("--lvl", ".55"));
+      await park(page);
+    } },
+    { name: "voice-result", run: async page => {
+      await aiOn(page, { log: LOG_REPLY });
+      await usdaReady(page);
+      await fakeTake(page);
+      await page.click("#dkMic");
+      await sheets(page, 1);
+      await page.waitForSelector("#ui .vres:not(.hidden) .vlist .fr");
+      await park(page);
+    } },
+    /* What the mic says while the server has no AI key. */
+    { name: "voice-off", run: async page => {
+      await page.route(/\/functions\/v1\/cal-ai/, route => route.fulfill({ status: 503, contentType: "application/json",
+        body: JSON.stringify({ error: "not_configured", message: "This server doesn't have an AI key yet, so AI is off." }) }));
+      await page.evaluate(() => { S.key = "a".repeat(40); syncNow = async () => {}; schedule = () => {}; });
+      await silentMic(page);
+      await page.click("#dkMic");
+      await sheets(page, 1);
+      await page.waitForFunction(() => /switched on/.test(document.querySelector("#ui .vst").textContent));
+      await park(page);
+    } },
+    { name: "voice-type", run: async page => {
+      await aiOn(page, {});
+      await silentMic(page);
+      await page.click("#dkMic");
+      await sheets(page, 1);
+      await topSheet(page).locator('[data-a="type"]').click();
+      await topSheet(page).locator("textarea").fill("a bowl of chilli and a slice of sourdough");
+      await park(page);
+    } },
+
+    /* ---- Cooking ---- */
+    { name: "cook-dock", run: async page => { await seedDish(page); await park(page); } },
+    { name: "dish-new", run: async page => {
+      await page.click("#dkCook");
+      await sheets(page, 1);
+      await park(page);
+    } },
+    { name: "dish", run: async page => {
+      await seedDish(page);
+      await page.click("#dcOpen");
+      await sheets(page, 1);
+      await park(page);
+    } },
+    { name: "cook-voice", run: async page => {
+      await seedDish(page);
+      await aiOn(page, { cook: COOK_REPLY });
+      await fakeTake(page);
+      await page.click("#dcMic");
+      await sheets(page, 1);
+      await page.waitForSelector("#ui .vres:not(.hidden) .vlist .fr");
+      await park(page);
+    } },
+    { name: "finish", run: async page => {
+      await seedDish(page);
+      await page.click("#dcOpen");
+      await sheets(page, 1);
+      await topSheet(page).locator(".sheet-foot .btn.r").click();
       await sheets(page, 2);
-      await topSheet(page).locator("textarea").fill("2 scrambled eggs, a slice of toast with butter and a flat white");
-      await focused(page, "#ui .sheet-ov.in textarea");
+      await topSheet(page).locator('.seg [data-v="serv"]').click();
+      await park(page);
+    } },
+    { name: "scan", run: async page => {
+      await page.click("#dkScan");
+      await sheets(page, 1);
+      await page.waitForFunction(() => !/Starting/.test((document.querySelector("#ui .cam .msg") || {}).textContent || "Starting"));
       await park(page);
     } },
     /* Its Check sheet would need the AI's reply, so the rows are made here with the app's own

@@ -846,8 +846,109 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 .bday{display:grid;align-items:center;column-gap:4px;padding:2px 0}
 .cell[aria-expanded="true"] .cv{color:var(--brand-ink)}
 
+/* ==========================================================================
+   Today, simplified: one figure, one bar, protein under it. The card opens
+   the nutrition details.
+   ========================================================================== */
+.sum2{display:block;width:100%;text-align:left;padding:16px 16px 14px;position:relative;color:var(--fg);
+  transition:background-color .16s var(--ease-out)}
+@media (hover:hover){.sum2:hover{background:var(--row-hover)}}
+.sum2:active{background:var(--row-press)}
+.sum2>*{display:block}
+.sum2 .chev{position:absolute;right:16px;top:24px}
+.s-top{display:flex;align-items:baseline;gap:8px;padding-right:24px;min-width:0}
+.s-big{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.032em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s-lab{font-size:15px;line-height:1.35;color:var(--muted);white-space:nowrap}
+.s-bar{height:8px;margin-top:12px}
+.s-bar>span{background:var(--primary)}
+.s-bar.over>span{background:var(--danger);opacity:1}
+.s-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;line-height:1.4;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.s-pro{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:14px;padding-top:12px;
+  border-top:1px solid var(--sep)}
+.s-pro .pl{font-size:13px;line-height:1.4;color:var(--muted)}
+.s-pro .bar{display:block;margin:0}
+.s-pro .bar>span{background:var(--pro)}
+.s-pro .pv{font-size:15px;line-height:1.35;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s-pro .pv small{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+/* The day's arrows and calendar sit in the title row, on Today only. */
+.dnav{display:flex;align-items:center;gap:6px;flex:none;margin-bottom:2px}
+.dnav .arrow{width:34px;height:34px}
+body:not(.tab-diary) .dnav{display:none}
+@media (max-width:359px){.dnav{gap:4px}.dnav .arrow{width:30px;height:30px}}
+
+/* ==========================================================================
+   The dock: the one place logging starts, floating on glass above the tab bar
+   on Today, as iOS floats its own bars: search, the mic, scan and cook. While
+   a dish is on the go it shows the dish, with a mic that adds to it.
+   ========================================================================== */
+.dock{position:fixed;left:0;right:0;z-index:39;bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 10px);
+  padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+body:not(.tab-diary) .dock,body.gated .dock{display:none}
+.dock .in{max-width:536px;margin:0 auto}
+.dock-bar{display:flex;align-items:center;gap:4px;height:60px;padding:8px;border-radius:999px;pointer-events:auto;
+  background:var(--glass);-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:var(--shadow-menu)}
+.dk{position:relative;width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:var(--fg);
+  transition:background-color .16s var(--ease-out),transform .1s var(--ease-out)}
+@media (hover:hover){.dk:hover{background:var(--fill-strong)}}
+.dk:active{transform:scale(.97)}
+.dk svg{width:22px;height:22px}
+.dk.mic{flex:1;width:auto;min-width:0;gap:8px;padding:0 16px;border-radius:999px;background:var(--primary);color:var(--on-primary);
+  font-size:15px;line-height:1.35;font-weight:600;letter-spacing:-.015em}
+@media (hover:hover){.dk.mic:hover{background:var(--primary-hover)}}
+.dk.mic svg{width:20px;height:20px;flex:none}
+.dk.mic span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk.mic.add{flex:none}
+.dc-open{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px 0 4px;border-radius:999px;text-align:left;color:var(--fg);
+  transition:background-color .16s var(--ease-out)}
+@media (hover:hover){.dc-open:hover{background:var(--fill-strong)}}
+.dc-open:active{background:var(--fill-press)}
+.dc-ic{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--chip-on);color:var(--brand-ink)}
+.dc-ic svg{width:20px;height:20px}
+.dc-t{min-width:0;flex:1;display:flex;flex-direction:column}
+.dc-t b{font-size:15px;line-height:1.35;font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-t small{font-size:12px;line-height:1.4;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+/* Room under the last row for the dock, and toasts above it. */
+body.tab-diary main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 104px)}
+body.tab-diary .hud{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 82px)}
+
+/* ==========================================================================
+   Voice: one big mic. Listening, it shows a stop square and a ring that moves
+   with the voice; working, a spinner. Below it, what was heard and what it
+   became, with Undo.
+   ========================================================================== */
+.vz{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 2px}
+.vwrap{position:relative;width:96px;height:96px}
+.vring{position:absolute;inset:-14px;border-radius:50%;background:color-mix(in srgb,var(--primary) 22%,transparent);
+  opacity:0;transform:scale(calc(.82 + var(--lvl,0) * .34));transition:transform .09s linear,opacity .2s var(--ease-out)}
+.vwrap.on .vring{opacity:1}
+.vmic{position:relative;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--primary);color:var(--on-primary);transition:transform .1s var(--ease-out),background-color .16s var(--ease-out)}
+@media (hover:hover){.vmic:hover:not(:disabled){background:var(--primary-hover)}}
+.vmic:active:not(:disabled){transform:scale(.97)}
+.vmic:disabled{cursor:default}
+.vmic svg{width:36px;height:36px}
+.vmic .stop{width:28px;height:28px;border-radius:7px;background:currentColor}
+.vst{margin:30px 0 0;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.016em;min-height:1.3em}
+.vhint{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--muted);max-width:310px;min-height:2.8em}
+.vres{margin-top:18px}
+.vheard{margin:0 8px 12px;font-size:15px;line-height:1.5;text-align:center;color:var(--fg)}
+.vheard::before{content:"“"}
+.vheard::after{content:"”"}
+.vacts{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px 0;font-size:13px;line-height:1.4;color:var(--muted)}
+.vtype{margin-top:18px}
+.vtype .ta{min-height:calc(3 * 1.5em + 20px)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn-row .btn{margin:0}
+.btn-row .btn:only-child{grid-column:1/-1}
+.vmore{margin-top:22px}
+.vbig{margin-top:14px}
+/* How much was eaten: the chosen way's fields, then the result. */
+.fin .cell .cl{flex:1}
+
 @media (prefers-reduced-motion:reduce){
   .bar span,.ring .val{transition:none!important}
+  .vring{transition:none}
 }
 </style>
 </head>
@@ -856,23 +957,18 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
 <div class="navbar" id="navbar"><div class="in"><span class="nt" id="navTitle">Diary</span></div></div>
 
 <main>
-  <div class="big" id="big"><h1 id="title">Today</h1><span class="sync hidden" id="sync"></span></div>
+  <div class="big" id="big"><h1 id="title">Today</h1><span class="sync hidden" id="sync"></span>
+    <div class="dnav"><button class="arrow" id="prevDay" type="button" aria-label="Previous day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><button class="arrow" id="dateBtn" type="button" aria-label="Choose a date"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></button><button class="arrow" id="nextDay" type="button" aria-label="Next day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
 
   <!-- ================= Diary ================= -->
   <section id="v-diary">
-    <div class="card"><div class="datenav">
-      <button class="arrow" id="prevDay" aria-label="Previous day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="dlabel" id="dateBtn"><span id="dateLabel"></span><span class="sr">, choose a date</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></button>
-      <button class="arrow" id="nextDay" aria-label="Next day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-    </div></div>
 
-    <div class="card" style="margin-top:10px" id="summary"></div>
+    <div class="card" id="summary"></div>
     <div id="meals"></div>
 
     <div class="shdr"><h2 class="t">Body</h2></div>
     <div class="card">
       <button class="cell" id="weightRow"><span class="cl">Weight</span><span class="cv" id="weightVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-      <button class="cell" id="nutriRow"><span class="cl">Nutrition details</span><span class="cv" id="nutriVal"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </section>
 
@@ -921,6 +1017,20 @@ body.gated .navbar,body.gated main,body.gated .tabbar{display:none}
     <p class="foot">Food data: USDA FoodData Central (public domain) and Open Food Facts (ODbL). Targets are estimates from the Mifflin–St Jeor formula, not medical advice.</p>
   </section>
 </main>
+
+<!-- The dock: Today's one place to log. dockAdd normally, dockCook while a dish is on the go. -->
+<div class="dock" id="dock"><div class="in">
+  <div class="dock-bar" id="dockAdd">
+    <button class="dk" id="dkSearch" type="button" aria-label="Search foods"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+    <button class="dk mic" id="dkMic" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><span>Log food</span></button>
+    <button class="dk" id="dkScan" type="button" aria-label="Scan a barcode or QR code"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M17 7v10"/></svg></button>
+    <button class="dk" id="dkCook" type="button" aria-label="Cook a dish"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/></svg></button>
+  </div>
+  <div class="dock-bar hidden" id="dockCook">
+    <button class="dc-open" id="dcOpen" type="button"><span class="dc-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/></svg></span><span class="dc-t"><b id="dcName">Cooking</b><small id="dcSub"></small></span></button>
+    <button class="dk mic add" id="dcMic" type="button" aria-label="Add an ingredient by voice"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg><span>Add</span></button>
+  </div>
+</div></div>
 
 <div class="tabbar"><div class="in">
   <button data-tab="diary" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Diary</button>
@@ -982,7 +1092,8 @@ const LS="calories-v1";
 const metaBlank=()=>({profile:null,goal:{type:"maintain",pace:"slow",t:0},custom:{kcal:null,protein:null,t:0},
   burn:{mode:"formula",t:0},recipes:{},meals:{},theme:"auto",backedUp:null});
 const syncBlank=()=>({at:null,dd:{},dm:0,df:{}});
-const blank=()=>({v:1,key:null,meta:metaBlank(),days:{},foods:{},sync:syncBlank()});
+/* cook: the dish on the go (Cooking), on this phone only, never synced. */
+const blank=()=>({v:1,key:null,meta:metaBlank(),days:{},foods:{},sync:syncBlank(),cook:null});
 function normalize(p){
   const o=Object.assign(blank(),p&&typeof p==="object"?p:{});
   o.meta=Object.assign(metaBlank(),o.meta||{});
@@ -990,6 +1101,7 @@ function normalize(p){
   if(!o.days||typeof o.days!=="object"||Array.isArray(o.days))o.days={};
   if(!o.foods||typeof o.foods!=="object"||Array.isArray(o.foods))o.foods={};
   o.sync=Object.assign(syncBlank(),o.sync||{});
+  if(!o.cook||typeof o.cook!=="object"||!Array.isArray(o.cook.items))o.cook=null;
   return o;
 }
 let S=blank();
@@ -1068,7 +1180,10 @@ const LUCIDE={
   "cooking-pot":'<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>',
   "salad":'<path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/><path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2"/>',
   "weight":'<circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z"/>',
-  "chart-column":'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>'
+  "chart-column":'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  "mic":'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  "minus":'<path d="M5 12h14"/>',
+  "keyboard":'<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>'
 };
 /* One icon set, Lucide, drawn at the size its place asks for: 16 in text and
    buttons, 18 alone in an icon button, 24 in the tab bar and on tiles, 28 in
@@ -1228,6 +1343,25 @@ function hasData(){
     ||Object.values(S.meta.recipes).some(live)||Object.values(S.meta.meals).some(live);
 }
 
+/* ==========================================================================
+   Units. An amount is kept as said, q of unit u, with its weight g. A weight
+   converts by a fixed factor; a volume needs the food's density d, in grams
+   per ml, which the AI gives for anything that goes in a cup or a spoon. lq
+   marks a liquid, whose weight also reads as a volume, since a liquid is as
+   often weighed as measured. A cup is the 250 ml measuring cup sold in
+   Canada, as in the AI function.
+   ========================================================================== */
+const MASS={g:1,kg:1000,mg:.001,oz:28.3495,lb:453.592};
+const VOL={ml:1,l:1000,tsp:5,tbsp:15,cup:250,"fl oz":29.5735};
+const generic=u=>!!(MASS[u]||VOL[u]);
+/* What an amount carries from one place to another (an entry, a recipe's
+   ingredient, a row being checked): its density only when there is one. */
+function amountOf(x){
+  const o={name:x.name,ref:x.ref,n:x.n,g:x.g,q:x.q,u:x.u};
+  if(x.d>0){o.d=x.d;if(x.lq)o.lq=1}
+  return o;
+}
+
 /* Portion labels look like "1 cup, chopped", "1/3 cup" or "3 oz". Only a
    label carrying a plural count is multiplied out (2 of "3 oz" read "6 oz");
    the rest read as the amount sheet shows them, "2 × 1 egg". */
@@ -1245,7 +1379,10 @@ function amountOnly(e){
     return [[NI.protein,"protein"],[NI.carbs,"carbs"],[NI.fat,"fat"]].filter(([i])=>n[i]!=null)
       .map(([i,l])=>`${g1(n[i])} g ${l}`).join(" · ")||"Calories only";
   }
-  if(!e.u||e.u==="g")return `${fmtN(e.g)} g`;
+  /* A liquid weighed also reads as its volume; a weight or volume said in
+     another unit reads as said. */
+  if(!e.u||e.u==="g")return `${fmtN(e.g)} g`+(e.lq&&e.d>0?` · ${fmtN(e.g/e.d)} ml`:"");
+  if(generic(e.u))return `${fmtN(e.g)} g · ${fmtN(e.q,2)} ${e.u}`;
   const q=e.q||1,p=splitPortion(e.u);
   const amt=q===1?e.u:!p.bare&&p.num!==1&&!e.u.includes("/")?`${fmtN(q*p.num,2)} ${p.unit}`:`${fmtN(q,2)} × ${e.u}`;
   return `${fmtN(e.g)} g · ${amt}`;
@@ -1417,7 +1554,7 @@ function overlay(cls){
   /* Modal for a keyboard and VoiceOver: the page behind goes inert, Escape
      goes through the top overlay's backdrop, and focus returns afterwards. */
   const ret=document.activeElement&&document.activeElement.matches("button:focus-visible")?document.activeElement:null;
-  const bg=document.querySelectorAll("body>.navbar,body>main,body>.tabbar,#gate");
+  const bg=document.querySelectorAll("body>.navbar,body>main,body>.dock,body>.tabbar,#gate");
   bg.forEach(n=>n.inert=true);
   const onKey=e=>{if(e.key==="Escape"&&[...UI.querySelectorAll(".ov.in")].pop()===root){e.preventDefault();root.querySelector(".ov-back").click()}};
   addEventListener("keydown",onKey);
@@ -1963,13 +2100,18 @@ function itemFromRef(ref){
    exists (its portions may be better), the logged snapshot if not. */
 function itemFromEntry(e){
   const it=itemFromRef(e.ref)||{ref:e.ref,name:e.name,src:e.ref==="ai"?"Estimate":"Logged before",n:e.n,
-    portions:e.u&&e.u!=="g"&&e.q>0?[[e.u,e.g/e.q]]:[]};
-  return Object.assign({},it,{q:e.q,u:e.u||"g",name:e.name||it.name});
+    portions:e.u&&e.u!=="g"&&!generic(e.u)&&e.q>0?[[e.u,e.g/e.q]]:[]};
+  return Object.assign({},it,{q:e.q,u:e.u||"g",name:e.name||it.name},e.d>0?{d:e.d,lq:e.lq?1:0}:{});
 }
+/* Grams in one u of item: its own portions first, then a weight, then a
+   volume where the item knows its density. */
 function unitGrams(item,u){
   if(!u||u==="g")return 1;
   const p=(item.portions||[]).find(x=>x[0]===u);
-  return p?p[1]:null;
+  if(p)return p[1];
+  if(MASS[u])return MASS[u];
+  if(VOL[u]&&item.d>0)return VOL[u]*item.d;
+  return null;
 }
 const per100Text=n=>`${kc(n&&n[0])} kcal · ${g1(n&&n[NI.protein])} g protein per 100 g`;
 
@@ -2096,7 +2238,7 @@ async function makeDecoder(){
   if("BarcodeDetector" in window){
     try{
       const have=await BarcodeDetector.getSupportedFormats();
-      const want=["ean_13","ean_8","upc_a","upc_e"].filter(f=>have.includes(f));
+      const want=["ean_13","ean_8","upc_a","upc_e","qr_code"].filter(f=>have.includes(f));
       if(want.length){
         const d=new BarcodeDetector({formats:want});
         return async v=>{const r=await d.detect(v);return r&&r[0]?r[0].rawValue:null};
@@ -2105,7 +2247,7 @@ async function makeDecoder(){
   }
   const Z=await loadZXing();
   const hints=new Map();
-  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.QR_CODE]);
   hints.set(Z.DecodeHintType.TRY_HARDER,true);
   const reader=new Z.MultiFormatReader();reader.setHints(hints);
   const cv=document.createElement("canvas");
@@ -2126,14 +2268,30 @@ async function makeDecoder(){
     finally{try{reader.reset()}catch(e){}}
   };
 }
+/* A product's number from what the scanner read: the digits of an EAN or UPC,
+   or the GTIN in a GS1 QR code, which packs are starting to carry beside the
+   barcode ("https://id.gs1.org/01/09506000134352", any domain, or the bare
+   "(01)09506000134352"). A retail GTIN-14 starts with a 0 that Open Food
+   Facts leaves off. Anything else (a link to a website) is not a product. */
+function gtinOf(text){
+  const t=String(text||"").trim();
+  let g=/^\d{8,14}$/.test(t)?t:null;
+  if(!g){
+    const m=/(?:^|\/)01\/(\d{14}|\d{13}|\d{12}|\d{8})(?=[\/?#]|$)/.exec(t)||/^(?:\]Q3|\]d2)?\(?01\)?(\d{14})/.exec(t);
+    if(m)g=m[1];
+  }
+  if(g&&g.length===14&&g[0]==="0")g=g.slice(1);
+  return g;
+}
 function openScanner(onCode){
   let stream=null,stopped=false,timer=null,video,msgEl;
   const msg=t=>{if(msgEl)msgEl.textContent=t};
   const stop=()=>{stopped=true;clearTimeout(timer);if(stream)stream.getTracks().forEach(t=>t.stop())};
-  const root=sheet({title:"Scan a barcode",left:"Cancel",build:body=>{
+  let notProduct=false;
+  const root=sheet({title:"Scan",left:"Cancel",build:body=>{
     body.innerHTML=`<div class="cam"><video playsinline muted autoplay></video><div class="guide"></div><div class="msg">Starting the camera…</div></div>
       <button class="btn gray" type="button">Type the number instead</button>
-      <p class="foot">Hold the barcode inside the frame. Works with the EAN and UPC codes on food packaging.</p>`;
+      <p class="foot">Hold the barcode or QR code inside the frame. Works with the codes on food packaging.</p>`;
     video=body.querySelector("video");msgEl=body.querySelector(".msg");
     body.querySelector(".btn").onclick=async()=>{
       stop();root.close();
@@ -2164,7 +2322,9 @@ function openScanner(onCode){
       if(stopped)return;
       let code=null;try{code=await decode(video)}catch(e){}
       if(stopped)return;
-      if(code&&/^\d{8,14}$/.test(code)){haptic(25);stop();root.close();onCode(code);return}
+      const gtin=code?gtinOf(code):null;
+      if(gtin){haptic(25);stop();root.close();onCode(gtin);return}
+      if(code&&!notProduct){notProduct=true;msg("That code isn’t a product number. Try the barcode.")}
       timer=setTimeout(tick,120);
     };
     tick();
@@ -2252,6 +2412,10 @@ const AI_URL=SB_URL+"/functions/v1/cal-ai";
    names it, and so does every task reply once the server has chosen one.
    Like the rest of this, it lasts for the session and is never stored. */
 let aiState="unknown",aiProv="",aiUse=null,aiLast=null,aiStatusP=null,aiChecked=false,aiAt=0;
+/* Whether the server can hear a recording (it has Gemini's key): null until a
+   status reply says. A server from before voice says nothing, and has Gemini
+   if its provider is Gemini. */
+let aiHears=null;
 const AI_RECHECK=5*60000;
 const aiWatch=new Set();
 const AI_PROV_NAME={gemini:"Gemini",claude:"Claude"};
@@ -2284,7 +2448,7 @@ function aiRead(r,txt){
   if(r.status===404)throw aiErr("not_deployed");
   if(!j||typeof j!=="object")throw aiErr(r.ok||r.status>=500?"busy":"not_deployed");
   if(!r.ok||j.error)throw aiErr(typeof j.error==="string"?j.error:r.status>=500?"busy":"not_deployed",
-    {limit:j.limit,use:aiCount(j),reason:j.reason,prov:j.provider});
+    {limit:j.limit,use:aiCount(j),reason:j.reason,prov:j.provider,heard:typeof j.heard==="string"?j.heard:""});
   return j;
 }
 /* Resolves with the reply, or throws an Error whose .code is the server's
@@ -2343,7 +2507,10 @@ async function aiCall(task,payload,{ms=36000,signal}={}){
     throw e;
   }finally{clearTimeout(timer);if(signal)signal.removeEventListener("abort",stop)}
   aiLast=null;
-  if(task==="status")aiSet(j.configured?"on":"off",{used:Math.max(0,+j.used||0),limit:+j.limit||60},j.configured?j.provider:"");
+  if(task==="status"){
+    aiHears=!!j.configured&&(typeof j.hears==="boolean"?j.hears:j.provider==="gemini");
+    aiSet(j.configured?"on":"off",{used:Math.max(0,+j.used||0),limit:+j.limit||60},j.configured?j.provider:"");
+  }
   else{
     aiSet("on",aiCount(j)||(aiUse?{used:aiUse.used+1,limit:aiUse.limit}:null),j.provider);
     /* It worked, yet nothing has said which AI it was (a status check that
@@ -2380,14 +2547,17 @@ function aiQuotaBack(){
     return `It comes back at ${back.toLocaleTimeString([],o)} (midnight Pacific time).`;
   }catch(e){return "It comes back at midnight Pacific time."}
 }
-/* kind: "text" (a description), "list" (a recipe or meal), "photo", "label". */
-function aiExplain(e,{kind="text"}={}){
-  const c=e&&e.code,pic=kind==="photo"||kind==="label";
-  const [title,message]=
-    /^(not_configured|not_deployed|bad_key)$/.test(c)?["AI isn’t switched on yet","This group’s server doesn’t have an AI key yet, so describing food and reading photos are off. Search, scan and quick add work as usual."]:
+/* kind: "text" (a description), "list" (a recipe or meal), "photo", "label",
+   "voice" (said or typed in the voice sheet), "cook" (the same, into a dish). */
+function aiExplain(e,o){const [title,message]=aiProblem(e,o);return tellUser(title,message)}
+function aiProblem(e,{kind="text"}={}){
+  const c=e&&e.code,pic=kind==="photo"||kind==="label",said=kind==="voice"||kind==="cook";
+  return /^(not_configured|not_deployed|bad_key)$/.test(c)?["AI isn’t switched on yet","This group’s server doesn’t have an AI key yet, so describing food and reading photos are off. Search, scan and quick add work as usual."]:
     c==="daily_limit"?["That’s today’s AI limit",`You can use AI ${e.limit>0?e.limit:60} times a day. It resets tomorrow. Search, scan and quick add work as usual.`]:
     c==="group_limit"?["The group’s AI limit is used up","Everyone in the group shares a daily AI allowance, and today’s has run out. It resets tomorrow. Search, scan and quick add work as usual."]:
-    c==="offline"?["You’re offline",kind==="label"?"Reading a label needs a connection. You can still type the numbers in.":
+    c==="no_audio"?["This AI can’t listen","The server’s AI takes typing but not recordings. Type it instead."]:
+    c==="offline"?["You’re offline",kind==="label"?"Reading a label needs a connection. You can still type the numbers in.":said?
+      "The AI needs a connection. Search still works offline.":
       `${pic?"Reading a photo":"Describing food"} needs a connection. Search and quick add still work offline.`]:
     c==="timeout"?["That took too long","Try again in a moment."]:
     c==="busy"&&e.reason==="quota"?["The free AI allowance is used up",
@@ -2397,12 +2567,13 @@ function aiExplain(e,{kind="text"}={}){
       kind==="label"?"Try a clearer photo of the nutrition table, straight on and in good light, or type the numbers in.":
       kind==="photo"?"Try a clearer photo, from above with the whole plate in it, or add the food by hand.":
       kind==="list"?"Try saying it another way, with what goes in and roughly how much, or add the items by hand.":
+      kind==="cook"?"Try again with what went in and how much: “200 g of cream”.":
+      kind==="voice"?"Try again with what you ate and how much: “2 eggs and a slice of toast”.":
       "Try saying it another way, with what you ate and roughly how much, or add the food by hand."]:
     c==="bad_image"?["Couldn’t open that photo","Try taking it again."]:
-    c==="bad_request"?["Couldn’t send that",pic?"Try another photo.":"Try a shorter description."]:
+    c==="bad_request"?["Couldn’t send that",pic?"Try another photo.":said?"Try a shorter take.":"Try a shorter description."]:
     c==="unknown_key"?["This phone isn’t recognised","The server doesn’t know this phone’s key, so AI can’t be used. Check it under Me → Data and sync."]:
     ["Something went wrong","Try again in a moment."];
-  return tellUser(title,message);
 }
 /* Before an AI sheet opens, so nobody types into a dead end. An unknown
    state is checked first; a check that cannot finish lets the sheet open,
@@ -2514,6 +2685,21 @@ function rowFromAI(item,ai){
   }
   return Object.assign(rowOf(item,g,q,u),{said:ai.said,search:ai.search||ai.name});
 }
+/* A weight or a volume as said ("200 ml", "2 tbsp", "1 lb") stays that,
+   with the density that turns one into the other; grams stay as they were
+   worked out (on the server, from the same numbers). A database food takes
+   the person's own word for it ("Heavy cream", not "Cream, fluid, heavy
+   whipping"); their own foods and recipes keep the names they gave them. */
+function saidAmount(row,ai,own){
+  const u=ai.unit;
+  if(ai.d>=.1){
+    row.d=Math.round(ai.d*1000)/1000;if(ai.lq)row.lq=1;
+    row.item=Object.assign({},row.item,{d:row.d,lq:row.lq||0});
+  }
+  if(ai.qty>0&&generic(u)&&(MASS[u]||row.d)&&!(u==="g"&&row.u!=="g")){row.q=u==="g"?row.g:ai.qty;row.u=u}
+  if(!own&&/^u:/.test(row.ref||"")&&ai.name)row.spoken=ai.name;
+  return row;
+}
 function estimateRow(ai,p){
   const n=new Array(N.length).fill(null);
   const set=(key,v)=>{if(v!=null)n[NI[key]]=Math.round(v*10)/10};
@@ -2559,7 +2745,9 @@ async function aiMatch(items,{exclude}={}){
     const p=it.per100&&typeof it.per100==="object"?it.per100:{};
     const ai={name:String(it.name||it.search||"").trim().slice(0,80)||"Food",search:String(it.search||"").trim().slice(0,80),
       said:String(it.amount||"").trim().slice(0,40),grams,count:Math.round(aiNum(it.count,0,100)||0),kcal:aiNum(p.kcal,0,900),
-      carbs:aiNum(p.carbs,0,100),protein:aiNum(p.protein,0,100)};
+      carbs:aiNum(p.carbs,0,100),protein:aiNum(p.protein,0,100),
+      qty:aiNum(it.qty,0,1e5)||0,unit:typeof it.unit==="string"?(it.unit==="fl_oz"?"fl oz":it.unit):"",
+      d:aiNum(it.density,0,2.5)||0,lq:it.liquid===true};
     if(selfName&&(fold(ai.search)===selfName||fold(ai.name)===selfName))continue;
     /* Own foods match on search only: the server snaps search to an own food's
        exact name when it means one, while name is just how it was said and
@@ -2574,11 +2762,11 @@ async function aiMatch(items,{exclude}={}){
       if(ai.count>1)f=ai.count;
       else if(!ai.count&&tot>0){const k=ai.grams/tot;if(k>=1.75||k<=.6)f=Math.max(.5,Math.round(k*2)/2)}
       const times=v=>v==null?v:Math.round(v*f*100)/100;
-      for(const x of its)rows.push(Object.assign(rowOf(itemFromEntry(x),(x.g||0)*f,times(x.q),x.u||"g"),{said:"",search:x.name}));
+      for(const x of its)rows.push(Object.assign(rowOf(itemFromEntry(x),(x.g||0)*f,times(x.q),x.u||"g"),{said:"",search:x.name},x.d>0?{d:x.d,lq:x.lq?1:0}:{}));
       continue;
     }
     const item=hit?hit.item:searchMatch(ai,exclude);
-    rows.push(item?rowFromAI(item,ai):estimateRow(ai,p));
+    rows.push(saidAmount(item?rowFromAI(item,ai):estimateRow(ai,p),ai,!!hit));
   }
   return rows;
 }
@@ -2677,7 +2865,7 @@ function openReview({rows,meal="s",k,note,photo,onAdded}){
     onRight:()=>{
       if(!list.length){hud("Nothing to add",WARN);return false}
       const t=now();
-      list.forEach((x,i)=>putEntry(day,{m,name:x.name,ref:x.ref,n:x.n,g:x.g,q:x.q,u:x.u,c:t+i}));
+      list.forEach((x,i)=>putEntry(day,Object.assign({m,c:t+i},amountOf(x))));
       renderAll();onAdded&&onAdded(m,list.length);
     },
     build:body=>{
@@ -2714,6 +2902,462 @@ function openReview({rows,meal="s",k,note,photo,onAdded}){
         onPick:y=>{Object.assign(x,{item:itemFromEntry(y),name:y.name,ref:y.ref,n:y.n,g:y.g,q:y.q,u:y.u,said:""});draw()}})},
       {label:"Remove",destructive:true,onSelect:()=>remove(x)}]);
   }
+  return root;
+}
+
+/* ==========================================================================
+   Voice. The mic records a clip on the phone and the AI hears it: an iPhone
+   app on the home screen has no speech recognition of its own (WebKit bug
+   225298), and Gemini takes WAV but not the MP4 a phone's own recorder makes,
+   so the clip is 16 kHz mono WAV, written here. A take starts inside the tap
+   (iOS opens the mic and audio only from one), ends on a second tap, on a
+   pause once something was said, or at 30 seconds, and lets go of the mic at
+   once, so the phone's mic light goes out.
+   ========================================================================== */
+const TAKE={rate:16000,max:30000,pause:1400,wait:9000,start:4000};
+function startTake({onLevel,onEnd}){
+  let done=false,ctx=null,stream=null,src=null,node=null,chunks=[],len=0,spoke=0,heard=false,quietAt=0,floor=null,got=false,timer=0,dog=0;
+  const cal=[],end=r=>{try{onEnd(r)}catch(e){console.error(e)}};
+  const AC=window.AudioContext||window.webkitAudioContext,md=navigator.mediaDevices;
+  const none=()=>{setTimeout(()=>end({error:"no_mic"}),0);return{stop(){},cancel(){}}};
+  if(!AC||!md||!md.getUserMedia)return none();
+  /* Made and resumed inside the tap: later, iOS keeps it silent. */
+  try{ctx=new AC();if(ctx.resume)ctx.resume().catch(()=>{})}catch(e){return none()}
+  function finish(why){
+    if(done)return;done=true;
+    clearTimeout(timer);clearTimeout(dog);
+    try{if(node){node.onaudioprocess=null;node.disconnect()}}catch(e){}
+    try{if(src)src.disconnect()}catch(e){}
+    if(stream)stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
+    const rate=ctx.sampleRate||48000;
+    try{ctx.close()}catch(e){}
+    if(why==="cancel")return end({cancelled:true});
+    if(why==="denied"||why==="no_mic"||why==="stalled")return end({error:why});
+    /* A pause ends a take well after the last word; the silence is cut. */
+    let n=len;if(why==="pause")n=Math.max(0,len-Math.round(rate*(TAKE.pause-300)/1000));
+    /* Stopped by hand, a take is sent even if nothing sounded like speech:
+       a soft voice can stay under the threshold. Otherwise it needs a word. */
+    if(!heard&&(why!=="stop"||n<rate*.6))return end({error:"quiet"});
+    end({wav:wavOf(chunks,n,rate),ms:Math.round(n/rate*1000)});
+  }
+  md.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(st=>{
+    if(done){st.getTracks().forEach(t=>t.stop());return}
+    stream=st;
+    src=ctx.createMediaStreamSource(st);
+    /* ScriptProcessor, not an AudioWorklet: no second file to fetch and
+       cache, and every engine still runs it. */
+    node=ctx.createScriptProcessor(4096,1,1);
+    node.onaudioprocess=ev=>{
+      if(done)return;
+      const x=ev.inputBuffer.getChannelData(0),rate=ctx.sampleRate;
+      got=true;chunks.push(new Float32Array(x));len+=x.length;
+      let sum=0;for(let i=0;i<x.length;i++)sum+=x[i]*x[i];
+      const rms=Math.sqrt(sum/x.length),ms=len/rate*1000;
+      /* The first 300 ms measure the room (a fan, a pan). A word said at once
+         must not pass for the room, so the floor is capped. */
+      if(floor===null){cal.push(rms);if(ms<300)return;cal.sort((a,b)=>a-b);floor=Math.min(cal[cal.length>>1],.015)}
+      const thr=Math.max(floor*3.2,.01);
+      if(onLevel)onLevel(Math.min(1,rms/(thr*5)));
+      if(rms>thr){spoke+=x.length/rate*1000;quietAt=0;if(spoke>=180)heard=true}
+      else if(heard){if(!quietAt)quietAt=ms;else if(ms-quietAt>=TAKE.pause)return finish("pause")}
+      if(!heard&&ms>=TAKE.wait)finish("quiet");
+    };
+    src.connect(node);node.connect(ctx.destination);
+    if(ctx.resume)ctx.resume().catch(()=>{});
+    /* A mic that never delivers a sound (seen on iOS after a call) says so,
+       rather than listening for ever. */
+    dog=setTimeout(()=>{if(!got)finish("stalled")},TAKE.start);
+    timer=setTimeout(()=>finish("max"),TAKE.max);
+  },err=>finish(err&&(err.name==="NotAllowedError"||err.name==="SecurityError")?"denied":"no_mic"));
+  return{stop:()=>finish("stop"),cancel:()=>finish("cancel")};
+}
+/* The first n samples, at 16 kHz, as base64 WAV. Averaging each run of
+   samples is a rough low-pass, enough for speech. A quiet take is raised, up
+   to 8 times, so a word said across the kitchen still comes through. */
+function wavOf(chunks,n,rate){
+  const all=new Float32Array(n);let o=0;
+  for(const c of chunks){if(o>=n)break;const k=Math.min(c.length,n-o);all.set(k<c.length?c.subarray(0,k):c,o);o+=k}
+  const to=Math.min(TAKE.rate,rate),r=rate/to,m=Math.max(1,Math.floor(n/r)),out=new Float32Array(m);
+  let peak=0;
+  for(let i=0;i<m;i++){
+    const a=Math.floor(i*r),b=Math.min(n,Math.max(a+1,Math.floor((i+1)*r)));
+    let sum=0;for(let j=a;j<b;j++)sum+=all[j];
+    const v=b>a?sum/(b-a):0;out[i]=v;if(Math.abs(v)>peak)peak=Math.abs(v);
+  }
+  const gain=peak>0?Math.min(8,.9/peak):1;
+  const buf=new ArrayBuffer(44+m*2),dv=new DataView(buf);
+  const w=(p,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(p+i,t.charCodeAt(i))};
+  w(0,"RIFF");dv.setUint32(4,36+m*2,true);w(8,"WAVE");w(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,to,true);dv.setUint32(28,to*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,m*2,true);
+  for(let i=0;i<m;i++){const v=Math.max(-1,Math.min(1,out[i]*gain));dv.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+  const u8=new Uint8Array(buf);let bin="";
+  for(let i=0;i<u8.length;i+=32768)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));
+  return btoa(bin);
+}
+
+/* Say it: one sheet for what you ate and for what went into the dish. The
+   mic starts with the tap that opened it. What the AI makes of a take is
+   added at once and shown with what it heard; Undo takes it back, and a row
+   opens its amount. Typing does the same, for a loud kitchen. mode "log" adds
+   to day k (meal from what was said, else meal, else the time of day);
+   "cook" adds to the dish on the go, starting one if there is none. */
+const VOICE_HINT={log:"Say what you ate and how much: “2 eggs and a slice of toast”.",
+  cook:"Say what went in and how much, weighed or measured: “200 g of cream”, “2 tablespoons of oil”."};
+const MIC_PROBLEM={
+  denied:["The microphone is off","Allow the microphone when the phone asks, or type instead."],
+  no_mic:["No microphone here","This browser can’t use a microphone. Type instead."],
+  stalled:["The microphone didn’t start","Close the app and open it again, or type instead."],
+  quiet:["Didn’t hear anything","Tap the mic and try again, a little closer to the phone."]};
+function openVoice({mode="log",k,meal,onAdded}={}){
+  const cook=mode==="cook",day=k||cur,kind=cook?"cook":"voice",m0=meal||guessMeal();
+  let take=null,busy=false,gone=false,ctl=null,last=null,state="";
+  let wrap,mic,st,hint,res,heardEl,list,acts,tot,typeBox,ta,typeBtn;
+  const prov=aiProvNote();
+  const root=sheet({title:cook?"Add to the dish":"Log food",left:"",build:body=>{
+    body.innerHTML=`<div class="vz"><div class="vwrap"><span class="vring"></span><button class="vmic" type="button"></button></div>
+        <p class="vst" aria-live="polite"></p><p class="vhint"></p></div>
+      <div class="vres hidden"><p class="vheard hidden"></p><div class="card vlist"></div>
+        <div class="vacts"><span class="vtot"></span><button class="btn-text" type="button">Undo</button></div></div>
+      <div class="vtype hidden"><textarea class="ta" maxlength="2000" autocomplete="off" aria-label="${cook?"What went in":"What you ate"}"
+        placeholder="${cook?"200 g of cream, 2 tbsp olive oil":"2 eggs and a slice of toast"}"></textarea><button class="btn" type="button">Add</button></div>
+      <div class="btn-row vmore"><button class="btn gray" type="button" data-a="type">${ico("keyboard",16)}<span>Type instead</span></button>`+
+        (cook?"":`<button class="btn gray" type="button" data-a="photo">${CAM_SVG}<span>Use a photo</span></button>`)+`</div>`;
+    const q=c=>body.querySelector(c);
+    wrap=q(".vwrap");mic=q(".vmic");st=q(".vst");hint=q(".vhint");res=q(".vres");heardEl=q(".vheard");
+    list=q(".vlist");acts=q(".vacts");tot=q(".vtot");typeBox=q(".vtype");ta=typeBox.querySelector("textarea");typeBtn=q('[data-a="type"]');
+    mic.onclick=()=>{haptic();if(state==="listen"){if(take)take.stop()}else if(state!=="work")listen()};
+    acts.querySelector("button").onclick=()=>{
+      haptic();if(last){last.undo();last=null}
+      res.classList.add("hidden");say("idle","Removed","Tap the mic to try again.");
+    };
+    typeBtn.onclick=()=>showType(true);
+    typeBox.querySelector(".btn").onclick=()=>{
+      const t=ta.value.trim();
+      if(busy)return;
+      if(!t){hud(cook?"Say what went in":"Say what you ate",WARN);ta.focus();return}
+      if(take){take.cancel();take=null}
+      if(!aiReady())return;
+      ta.blur();send({text:t});
+    };
+    const ph=q('[data-a="photo"]');
+    if(ph)ph.onclick=()=>{if(busy||!aiGateNow())return;if(take){take.cancel();take=null;say("idle")}pickPhoto(photo)};
+    body.appendChild(prov.el);
+  }});
+  /* Leaving, or the phone leaving the app, stops a take; leaving also drops
+     a request in flight. */
+  const vis=()=>{if(document.hidden&&take){take.cancel();take=null;say("idle")}};
+  document.addEventListener("visibilitychange",vis);
+  root.onClosed=()=>{gone=true;prov.stop();document.removeEventListener("visibilitychange",vis);if(take)take.cancel();if(ctl)ctl.abort()};
+
+  function say(s,title,message){
+    state=s;
+    wrap.classList.toggle("on",s==="listen");wrap.style.setProperty("--lvl","0");
+    mic.disabled=s==="work";
+    mic.innerHTML=s==="listen"?'<span class="stop"></span>':s==="work"?ico("loader-circle",36,"spin"):ico("mic",36);
+    mic.setAttribute("aria-label",s==="listen"?"Stop listening":s==="work"?"Working":"Start listening");
+    st.textContent=title!=null?title:s==="listen"?"Listening…":s==="work"?(cook?"Adding it…":"Working it out…"):"Tap to talk";
+    hint.textContent=message!=null?message:VOICE_HINT[mode];
+  }
+  const problem=(e,how=kind)=>{const [t,msg]=aiProblem(e,{kind:how});say("idle",t,msg)};
+  /* Offline, AI off or today's allowance used up: said in place, before any
+     listening. A check that is due runs alongside the take, and stops it if
+     it finds AI off, or a server that cannot hear. */
+  function aiReady(){
+    if(navigator.onLine===false){problem(aiErr("offline"));return false}
+    if(aiStale())aiStatus().then(()=>{
+      if(gone||busy)return;
+      if(aiState==="off"){if(take){take.cancel();take=null}problem(aiErr("not_configured"))}
+      else if(aiHears===false&&take){take.cancel();take=null;showType(true);problem(aiErr("no_audio"))}
+    });
+    if(aiState==="off"){problem(aiErr("not_configured"));return false}
+    if(aiSpent()){problem(aiErr("daily_limit",{limit:aiUse.limit}));return false}
+    return true;
+  }
+  function showType(focus){
+    typeBox.classList.remove("hidden");
+    if(typeBtn.isConnected)typeBtn.remove();
+    if(focus)setTimeout(()=>{if(!gone)ta.focus()},60);
+  }
+  function listen(){
+    if(busy||gone)return;
+    if(!aiReady())return;
+    if(aiHears===false){showType(true);problem(aiErr("no_audio"));return}
+    say("listen");
+    take=startTake({
+      onLevel:l=>wrap.style.setProperty("--lvl",l.toFixed(3)),
+      onEnd:r=>{
+        take=null;
+        if(gone||r.cancelled)return;
+        if(r.error){
+          const [t,msg]=MIC_PROBLEM[r.error]||MIC_PROBLEM.no_mic;say("idle",t,msg);
+          if(r.error!=="quiet")showType(false);
+          return;
+        }
+        send({audio:r.wav});
+      }});
+  }
+  const context=()=>cook?{dish:S.cook&&S.cook.name||"",foods:aiNames(),
+      have:(S.cook?S.cook.items:[]).slice(-40).map(x=>`${x.name} ${fmtN(x.g)} g`)}:aiContext(m0);
+  async function send(payload){
+    busy=true;say("work");
+    ctl=new AbortController();
+    let j=null,rows=null,err=null;
+    try{
+      j=await aiCall(cook?"cook":"log",Object.assign(payload,{context:context()}),{signal:ctl.signal});
+      rows=await aiMatch(j&&j.items);
+    }catch(e){err=e}
+    ctl=null;busy=false;
+    if(gone||(err&&err.code==="cancelled"))return;
+    if(!err&&!rows.length)err=aiErr("unreadable",{heard:j&&j.heard});
+    if(err){
+      problem(err);
+      if(err.code==="no_audio"){aiHears=false;showType(true)}
+      /* What a recording was heard as says why nothing came of it. */
+      const h=typeof err.heard==="string"?err.heard.trim():"";
+      heardEl.textContent=h;heardEl.classList.toggle("hidden",!h);
+      list.classList.add("hidden");acts.classList.add("hidden");res.classList.toggle("hidden",!h);
+      return;
+    }
+    if(payload.text)ta.value="";
+    commit(j,rows);
+  }
+  function commit(j,rows){
+    const ids=[],named=x=>Object.assign(amountOf(x),x.spoken?{name:x.spoken}:{});
+    let where,undo;
+    if(cook){
+      if(!S.cook)S.cook=newCook();
+      const c=S.cook;
+      for(const x of rows){const it=Object.assign({id:uid()},named(x));c.items.push(it);ids.push(it.id)}
+      if(!c.name&&typeof j.dish==="string"&&j.dish.trim())c.name=j.dish.trim().slice(0,80);
+      c.t=now();saveLocal();cookChanged();
+      where=c.name?`Added to ${c.name}`:"Added to the dish";
+      undo=()=>{if(S.cook===c){c.items=c.items.filter(x=>!ids.includes(x.id));c.t=now();saveLocal();cookChanged()}};
+    }else{
+      const m=MEAL_NAME[j.meal]?j.meal:m0,t=now();
+      rows.forEach((x,i)=>{const e=Object.assign({id:uid(),m,c:t+i},named(x));ids.push(e.id);putEntry(day,e)});
+      renderAll();
+      where=`Added to ${MEAL_NAME[m]}`;
+      undo=()=>{ids.forEach(id=>delEntry(day,id));renderAll()};
+      if(onAdded)onAdded(m,rows.length);
+    }
+    last={ids,undo};
+    haptic(20);announce(where);
+    say("idle",where,"Tap the mic to add more.");
+    show(typeof j.heard==="string"?j.heard.trim():"");
+  }
+  /* The records just added, as they are now: a row edited since shows its new amount. */
+  function added(){
+    if(!last)return[];
+    if(cook)return S.cook?S.cook.items.filter(x=>last.ids.includes(x.id)):[];
+    const d=S.days[day];return last.ids.map(id=>d&&d.e&&d.e[id]).filter(live);
+  }
+  function show(heard){
+    if(heard!==undefined){heardEl.textContent=heard;heardEl.classList.toggle("hidden",!heard)}
+    const items=added();
+    list.innerHTML="";
+    for(const x of items){
+      const [tag,cls]=sourceTag(x.ref);
+      const b=el("button","fr",`<span class="ft"><span class="fn">${esc(x.name)}</span><span class="fs">`+
+        (tag?`<span class="tag${cls}">${tag}</span>`:"")+`${esc(amountOnly(x))}</span></span><span class="fk">${kc(kcalOf(x))}</span>${CHEV}`);
+      b.type="button";b.onclick=()=>edit(x);
+      list.appendChild(b);
+    }
+    tot.textContent=`${kc(items.reduce((a,x)=>a+kcalOf(x),0))} kcal`;
+    list.classList.remove("hidden");acts.classList.remove("hidden");res.classList.toggle("hidden",!items.length);
+  }
+  function edit(x){
+    openAmount(itemFromEntry(x),{mode:"pick",right:"Done",title:"Change amount",focus:false,onDone:y=>{
+      if(cook){
+        const c=S.cook,i=c?c.items.findIndex(z=>z.id===x.id):-1;if(i<0)return;
+        c.items[i]=Object.assign({id:x.id},y);c.t=now();saveLocal();cookChanged();
+      }else{
+        const e=S.days[day]&&S.days[day].e&&S.days[day].e[x.id];if(!live(e))return;
+        putEntry(day,Object.assign({id:e.id,m:e.m,c:e.c},y));renderAll();
+      }
+      show();
+    }});
+  }
+  /* A plate photo is a rough estimate: it goes through Check, as before. */
+  async function photo(file){
+    if(busy||gone)return;
+    busy=true;say("work","Reading the photo…","");
+    ctl=new AbortController();
+    let j=null,rows=null,err=null;
+    try{
+      let image;try{image=await jpegBase64(file)}catch(e){throw aiErr("bad_image")}
+      j=await aiCall("photo",{image,context:aiContext(m0)},{signal:ctl.signal});
+      rows=await aiMatch(j&&j.items);
+    }catch(e){err=e}
+    ctl=null;busy=false;
+    if(gone||(err&&err.code==="cancelled"))return;
+    if(!err&&!rows.length)err=aiErr("unreadable");
+    if(err){problem(err,"photo");return}
+    say("idle");
+    openReview({rows,meal:MEAL_NAME[j.meal]?j.meal:m0,k:day,note:j.note,photo:true,
+      onAdded:(m,n)=>{if(onAdded)onAdded(m,n);root.close()}});
+  }
+  say("idle");
+  listen();
+  return root;
+}
+
+/* ==========================================================================
+   Cooking. A dish on the go collects its ingredients as they go in, said one
+   at a time, scanned or searched, over as long as the cooking takes. It lives
+   on this phone (S.cook) until it is finished, and is never synced: it is the
+   pot on this stove. Finishing saves it as a recipe and logs what was eaten,
+   all of it, servings, or a weighed portion.
+   ========================================================================== */
+const newCook=()=>({id:uid(),name:"",items:[],started:now(),t:now()});
+/* Sheets that show the dish redraw when it changes. */
+const cookWatch=new Set();
+function cookChanged(){renderDock();cookWatch.forEach(f=>{try{f()}catch(e){console.error(e)}})}
+function renderDock(){
+  const c=S.cook,on=!!c;
+  $("dockAdd").classList.toggle("hidden",on);$("dockCook").classList.toggle("hidden",!on);
+  if(!on)return;
+  const n=c.items.length,kcal=c.items.reduce((a,x)=>a+kcalOf(x),0);
+  const sub=n?`${n} ingredient${n===1?"":"s"} · ${kc(kcal)} kcal`:"Nothing in it yet";
+  $("dcName").textContent=c.name||"Cooking";$("dcSub").textContent=sub;
+  $("dcOpen").setAttribute("aria-label",`${c.name||"Cooking"}, ${sub}. Open the dish`);
+}
+/* A name for a dish nobody named: its two biggest ingredients by calories,
+   each by the first part of its name ("Chicken" from "Chicken, thigh, raw"). */
+function dishName(items){
+  const top=[...new Set(items.slice().sort((a,b)=>kcalOf(b)-kcalOf(a)).map(x=>String(x.name||"").split(",")[0].trim()).filter(Boolean))];
+  return top.length>1?`${top[0]} and ${top[1].toLowerCase()}`:top[0]||"Dish";
+}
+function openDish(){
+  if(!S.cook){S.cook=newCook();saveLocal();cookChanged()}
+  let nameIn,list,rawEl,sum;
+  const root=sheet({title:"Cooking",left:"",right:"Done cooking",tall:true,
+    onRight:()=>{
+      if(!S.cook||!S.cook.items.length){hud("Add an ingredient first",WARN);return false}
+      if(document.activeElement===nameIn)nameIn.blur();
+      openFinish(root);return false;
+    },
+    build:(body,sh)=>{
+      body.innerHTML=`<div class="card">${fieldRow("Dish",{value:S.cook.name,placeholder:"e.g. Chicken curry",mode:""})}</div>
+        <div class="shdr"><h2 class="t">Ingredients</h2><span class="x" data-raw></span></div>
+        <div class="card" data-items></div>
+        <button class="btn vbig" type="button" data-a="voice">${ico("mic",16)}<span>Say what went in</span></button>
+        <div class="btn-row"><button class="btn gray" type="button" data-a="scan">${ico("scan-barcode",16)}<span>Scan</span></button><button class="btn gray" type="button" data-a="search">${SEARCH_SVG}<span>Search</span></button></div>
+        <div class="card" style="margin-top:22px" data-sum></div>
+        <p class="foot">Add things as they go in, weighed or measured. Close this whenever you like: the dish waits here until you finish it.</p>`;
+      const q=c=>body.querySelector(c);
+      nameIn=q("input");list=q("[data-items]");rawEl=q("[data-raw]");sum=q("[data-sum]");
+      nameIn.setAttribute("enterkeyhint","done");
+      nameIn.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();nameIn.blur()}});
+      nameIn.addEventListener("input",()=>{if(!S.cook)return;S.cook.name=nameIn.value.trim().slice(0,80);S.cook.t=now();saveLocal();renderDock()});
+      q('[data-a="voice"]').onclick=()=>{haptic();openVoice({mode:"cook"})};
+      q('[data-a="scan"]').onclick=()=>{haptic();openScanner(code=>handleBarcode(code,item=>openAmount(item,{mode:"pick",right:"Add",title:"Amount",onDone:add})))};
+      q('[data-a="search"]').onclick=()=>{haptic();openPicker({mode:"pick",title:"Add an ingredient",onPick:add})};
+      const del=el("button","btn-text danger","Discard");del.type="button";del.setAttribute("aria-label","Discard this dish");
+      del.onclick=async()=>{
+        if(!await confirmBox("Discard this dish?","Its ingredients are thrown away. Nothing was logged.","Discard"))return;
+        S.cook=null;saveLocal();cookChanged();root.close();hud("Discarded");
+      };
+      sh.foot.prepend(del);
+    }});
+  function add(y){if(!S.cook)S.cook=newCook();S.cook.items.push(Object.assign({id:uid()},y));S.cook.t=now();saveLocal();cookChanged()}
+  function remove(x){const c=S.cook;if(!c)return;c.items=c.items.filter(z=>z.id!==x.id);c.t=now();saveLocal();cookChanged()}
+  function draw(){
+    const c=S.cook;
+    if(!c){root.close();return}
+    if(document.activeElement!==nameIn&&nameIn.value!==c.name)nameIn.value=c.name;
+    list.innerHTML="";
+    if(!c.items.length)list.appendChild(el("p","none","Nothing in it yet."));
+    for(const x of c.items){
+      const b=el("button","fr",`<span class="ft"><span class="fn">${esc(x.name)}</span><span class="fs">${esc(amountText(x))}</span></span><span class="fk">${kc(kcalOf(x))}</span>${CHEV}`);
+      b.type="button";
+      list.appendChild(swipeRow(b,()=>openAmount(itemFromEntry(x),{mode:"pick",right:"Done",focus:false,
+        onDone:y=>{const i=c.items.findIndex(z=>z.id===x.id);if(i>=0){c.items[i]=Object.assign({id:x.id},y);c.t=now();saveLocal();cookChanged()}},
+        onRemove:()=>remove(x)}),()=>remove(x)));
+    }
+    rawEl.textContent=c.items.length?`${fmtN(c.items.reduce((a,x)=>a+(x.g||0),0))} g`:"";
+    const t=totals(c.items).t;
+    sum.innerHTML=[["Calories",`${kc(t[0])} kcal`],["Protein",`${g1(t[NI.protein])} g`]]
+      .map(([a,b])=>`<div class="cell"><span class="cl">${a}</span><span class="cv">${b}</span></div>`).join("");
+  }
+  cookWatch.add(draw);
+  root.onClosed=()=>cookWatch.delete(draw);
+  draw();
+  return root;
+}
+/* A value beside a −/+ capsule, in a row (the kit's stepper). */
+function stepRow(label,value,{step=1,min=1,max=99,onSet}){
+  const row=el("div","cell",`<span class="cl">${esc(label)}</span><div class="stepper"><span class="cnt"></span><div class="pm">`+
+    `<button type="button" aria-label="${esc(label)}: less">${ico("minus",16)}</button><button type="button" aria-label="${esc(label)}: more">${ico("plus",16)}</button></div></div>`);
+  const [mi,pl]=row.querySelectorAll(".pm button");
+  row.querySelector(".cnt").textContent=fmtN(value,1);
+  mi.disabled=value<=min;pl.disabled=value>=max;
+  mi.onclick=()=>{haptic();onSet(Math.max(min,Math.round((value-step)*2)/2))};
+  pl.onclick=()=>{haptic();onSet(Math.min(max,Math.round((value+step)*2)/2))};
+  return row;
+}
+/* Done cooking: how much of it was eaten. Either way the dish becomes a
+   recipe, so the rest can be logged later; a dish started from a recipe
+   ("Cook it again") updates that recipe instead of adding a second. */
+function openFinish(dishRoot){
+  const c=S.cook;if(!c)return;
+  const raw=c.items.reduce((a,x)=>a+(x.g||0),0),total=c.items.reduce((a,x)=>a+kcalOf(x),0);
+  let how="all",serv=4,ate=1,cooked=null,portion=null,m=guessMeal(),fin,out;
+  const root=sheet({title:"How much did you eat?",left:"Cancel",right:"Log it",
+    onRight:()=>finish(true),
+    build:body=>{
+      body.innerHTML=`<div data-how></div><div class="card fin" style="margin-top:14px"></div>
+        <div class="card" style="margin-top:12px"><div class="fd-kcal"><b class="num">0</b><span>kcal</span></div></div>
+        <div class="shdr"><h2 class="t">Meal</h2></div><div data-meal></div>
+        <button class="btn ghost" type="button" data-a="later">Save it without logging</button>
+        <p class="foot">The dish is saved to your recipes either way, so the rest can be logged later.</p>`;
+      body.querySelector("[data-how]").appendChild(makeSeg([["all","All of it"],["serv","Servings"],["weight","By weight"]],how,v=>{how=v;draw()},"How much"));
+      body.querySelector("[data-meal]").appendChild(makeSeg(MEALS,m,v=>{m=v},"Meal"));
+      fin=body.querySelector(".fin");out=body.querySelector(".fd-kcal b");
+      body.querySelector('[data-a="later"]').onclick=()=>{haptic();if(finish(false)!==false)root.close()};
+    }});
+  paintIn(root);
+  function draw(){
+    fin.innerHTML="";
+    if(how==="all")fin.innerHTML=`<div class="cell"><span class="cl">The whole dish</span><span class="cv">${fmtN(raw)} g</span></div>`;
+    else if(how==="serv"){
+      fin.appendChild(stepRow("Servings it made",serv,{min:1,max:40,onSet:v=>{serv=v;if(ate>serv)ate=serv;draw()}}));
+      fin.appendChild(stepRow("You ate",ate,{step:.5,min:.5,max:serv,onSet:v=>{ate=v;draw()}}));
+    }else{
+      fin.innerHTML=fieldRow("Whole dish, cooked",{value:cooked||"",unit:"g",placeholder:fmtN(raw)})+
+        fieldRow("Your portion",{value:portion||"",unit:"g",placeholder:"0"});
+      const [ci,pi]=fin.querySelectorAll("input");
+      ci.addEventListener("input",()=>{cooked=num(ci.value);upd()});
+      pi.addEventListener("input",()=>{portion=num(pi.value);upd()});
+      selectOnFocus(fin);formKeys(fin,()=>pi.blur());
+      fin.appendChild(el("p","foot fin-note","Weigh the finished dish without the pot. Left empty, the weight of what went in is used."));
+    }
+    upd();
+  }
+  function kcalNow(){
+    if(how==="all")return total;
+    if(how==="serv")return total*ate/serv;
+    const w=cooked>0?cooked:raw;return w>0&&portion>0?total*portion/w:0;
+  }
+  function upd(){out.textContent=kc(kcalNow())}
+  function finish(log){
+    if(log&&how==="weight"&&!(portion>0)){hud("Enter your portion",WARN);const pi=fin.querySelectorAll("input")[1];if(pi)pi.focus();return false}
+    const cc=S.cook;if(!cc)return;
+    const prev=cc.from&&live(S.meta.recipes[cc.from])?S.meta.recipes[cc.from]:null;
+    const r={id:prev?prev.id:uid(),name:(cc.name||"").trim()||(prev&&prev.name)||dishName(cc.items),
+      items:cc.items.map(x=>Object.assign({},x)),cooked:how==="weight"&&cooked>0?Math.round(cooked):null,
+      serv:how==="serv"?serv:(prev&&prev.serv)||null,t:now()};
+    S.meta.recipes[r.id]=r;dirtyMeta();
+    let msg="Saved to your recipes";
+    if(log){
+      const it=recipeItem(r),q=how==="all"?1:how==="serv"?ate:portion,u=how==="all"?"whole recipe":how==="serv"?"1 serving":"g";
+      putEntry(todayKey(),{m,name:r.name,ref:it.ref,n:it.n,g:Math.round(q*(unitGrams(it,u)||1)*10)/10,q,u});
+      msg=`Added to ${MEAL_NAME[m]}`;
+    }
+    S.cook=null;saveLocal();cookChanged();renderAll();
+    if(dishRoot)dishRoot.close();
+    hud(msg);
+  }
+  draw();
   return root;
 }
 
@@ -2798,7 +3442,7 @@ function openPicker({meal="s",k,mode="log",exclude,title,onPick,query="",grams,r
     body.append(sw,acts,list);
     acts.addEventListener("click",e=>{
       const a=e.target.closest("[data-a]");if(!a)return;haptic();
-      if(a.dataset.a==="describe")aiGate().then(ok=>{if(ok)openDescribe({task:"log",meal,k:day,onAdded:afterAdd})});
+      if(a.dataset.a==="describe")openVoice({mode:"log",meal,k:day,onAdded:afterAdd});
       if(a.dataset.a==="scan")openScanner(code=>handleBarcode(code,choose));
       if(a.dataset.a==="quick")openQuickAdd({k:day,meal,onDone:m=>afterAdd(m)});
       if(a.dataset.a==="new")openFoodEditor(null,{onSaved:f=>choose(foodItem(f))});
@@ -2892,7 +3536,13 @@ function openAmount(item,{mode="log",meal="s",k,entry,onDone,onRemove,right,titl
     inp.addEventListener("focus",()=>setTimeout(()=>{try{inp.select()}catch(e){}},0));
     formKeys(body,sh.submit);
     body.querySelector(".unitbtn").onclick=e=>{
-      const opts=[["g","grams"],...(item.portions||[]).map(p=>[p[0],`${p[0]} · ${fmtN(p[1],1)} g`])];
+      /* With a density, ml, cups and spoons come first, and the food's own
+         cup and spoon portions (a US cup, 237 ml) step aside for them. */
+      const vol=item.d>0,dup=lab=>vol&&/^1 (cup|tbsp|tsp|fl oz)\b/i.test(lab);
+      const opts=[["g","grams"]];
+      if(vol)for(const v of ["ml","cup","tbsp","tsp"])opts.push([v,`${v} · ${fmtN(VOL[v]*item.d,1)} g`]);
+      for(const p of item.portions||[])if(!dup(p[0])||p[0]===u)opts.push([p[0],`${p[0]} · ${fmtN(p[1],1)} g`]);
+      if(!opts.some(o=>o[0]===u)&&unitGrams(item,u))opts.splice(1,0,[u,`${u} · ${fmtN(unitGrams(item,u),1)} g`]);
       menu(e.currentTarget,opts.map(([v,label])=>({label,selected:v===u,onSelect:()=>{
         /* Keep the same weight in the new unit, so switching never changes
            what was eaten — 1 large egg becomes 50 g, not 1 g. */
@@ -2938,7 +3588,7 @@ function openAmount(item,{mode="log",meal="s",k,entry,onDone,onRemove,right,titl
   function save(){
     const v=num(inp.value),gg=grams();
     if(!(v>0)||!(gg>0)){hud("Enter an amount",WARN);inp.focus();return false}
-    const x={name:item.name,ref:item.ref,n:item.n,g:Math.round(gg*10)/10,q:v,u};
+    const x=amountOf({name:item.name,ref:item.ref,n:item.n,g:Math.round(gg*10)/10,q:v,u,d:item.d,lq:item.lq});
     if(mode==="pick"){onDone&&onDone(x);return}
     const e=Object.assign(entry?{id:entry.id,c:entry.c}:{},x,{m});
     putEntry(day,e);renderAll();
@@ -3229,7 +3879,19 @@ function openListEditor(kind,src,{prefill,onSaved}={}){
         if(!await confirmBox(isR?"Delete this recipe?":"Delete this meal?","Entries already logged keep their numbers."))return;
         store[r.id]={id:r.id,del:1,t:now()};dirtyMeta();root.close();renderAll();hud("Deleted");
       };
-      body.append(log);sh.foot.prepend(del);
+      body.append(log);
+      if(isR){
+        const again=el("button","btn gray",`${ico("cooking-pot",16)}<span>Cook it again</span>`);again.type="button";
+        again.onclick=async()=>{
+          if(S.cook&&S.cook.items.length&&!await confirmBox("Start this dish instead?",`${S.cook.name||"The dish on the go"} will be thrown away.`,"Start"))return;
+          if(!keep())return;
+          const src2=store[r.id]||r;
+          S.cook={id:uid(),name:src2.name,items:(src2.items||[]).map(x=>Object.assign({},x,{id:uid()})),started:now(),t:now(),from:src2.id};
+          saveLocal();cookChanged();root.close();showTab("diary");setTimeout(openDish,320);
+        };
+        body.append(again);
+      }
+      sh.foot.prepend(del);
     }
     draw();
   }});
@@ -3244,7 +3906,7 @@ function openListEditor(kind,src,{prefill,onSaved}={}){
   /* Described items join the list; a name, servings or cooked weight that
      was said fills only an empty field. */
   function addDescribed(j,rows,quiet){
-    for(const x of rows)r.items.push({id:uid(),name:x.name,ref:x.ref,n:x.n,g:x.g,q:x.q,u:x.u});
+    for(const x of rows)r.items.push(Object.assign({id:uid()},amountOf(x)));
     const nt=typeof j.note==="string"?j.note.trim().slice(0,200):"";
     if(nt&&!notes.includes(nt)){
       notes.push(nt);
@@ -3311,7 +3973,7 @@ const openRecipe=r=>openListEditor("recipe",r);
 const openMeal=m=>openListEditor("meal",m);
 function logMeal(ml,k,slot){
   const t=now();
-  (ml.items||[]).forEach((x,i)=>putEntry(k,{m:slot,name:x.name,ref:x.ref,n:x.n,g:x.g,q:x.q,u:x.u,c:t+i}));
+  (ml.items||[]).forEach((x,i)=>putEntry(k,Object.assign({m:slot,c:t+i},amountOf(x))));
 }
 
 /* ==========================================================================
@@ -3331,31 +3993,35 @@ function macroCell(label,have,goal,c){
     `<div class="bar${pct>1.05?" over":""}"><span style="width:${Math.min(100,pct*100).toFixed(1)}%;background:var(--${c})"></span></div>`+
     `<div class="mv">${fmtN(Math.round(have))} <small>/ ${fmtN(goal)} g</small></div></div>`;
 }
+/* Today: one figure (what is left of the day's calories), its bar, and
+   protein, the other target the app sets. The card opens the details: carbs,
+   fat, vitamins and minerals. Below it, only the meals that have something
+   in them; the dock is where food is added. */
 function renderDiary(){
-  $("dateLabel").textContent=fmt(cur,{weekday:"short",day:"numeric",month:"short",...yearIf(cur)});
   $("nextDay").disabled=cur>=todayKey();
+  $("dateBtn").setAttribute("aria-label",`Choose a date, now ${fmt(cur,{weekday:"long",day:"numeric",month:"long",...yearIf(cur)})}`);
   const p=plan(cur)||{kcal:0,protein:0,carbs:0,fat:0};
   const tot=totals(entries(cur)).t;
-  const eaten=tot[0],left=p.kcal-eaten,over=left<0;
-  const R=44,C=2*Math.PI*R,frac=p.kcal>0?Math.min(1,eaten/p.kcal):0;
-  $("summary").innerHTML=`<div class="sum">
-      <div class="ring${over?" over":""}" role="img" aria-label="${kc(eaten)} of ${kc(p.kcal)} kcal eaten">
-        <svg viewBox="0 0 104 104"><circle class="trk" cx="52" cy="52" r="${R}" fill="none" stroke-width="10"/>
-        <circle class="val" cx="52" cy="52" r="${R}" fill="none" stroke-width="10" stroke-linecap="round"
-          stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-frac)).toFixed(2)}" style="opacity:${frac>0?1:0}"/></svg>
-        <div class="mid"><b>${kc(Math.abs(left))}</b><span>${over?"kcal over":"kcal left"}</span></div></div>
-      <div class="sum-r"><div class="kv"><span>Target</span><b>${kc(p.kcal)}</b></div>
-        <div class="kv"><span>Eaten</span><b>${kc(eaten)}</b></div>
-        <div class="kv"><span>${over?"Over":"Left"}</span><b style="color:var(--${over?"danger-ink":"success-ink"})">${kc(Math.abs(left))}</b></div></div></div>
-    <div class="macros">${macroCell("Protein",tot[NI.protein],p.protein,"pro")}${macroCell("Carbs",tot[NI.carbs],p.carbs,"carb")}${macroCell("Fat",tot[NI.fat],p.fat,"fat")}</div>`;
+  const eaten=tot[0],left=p.kcal-eaten,over=left<0,frac=p.kcal>0?Math.min(1,eaten/p.kcal):0;
+  const pro=tot[NI.protein]||0,pf=p.protein>0?Math.min(1,pro/p.protein):0;
+  $("summary").innerHTML=`<button class="sum2" type="button">
+      <span class="s-top"><b class="s-big">${kc(Math.abs(left))}</b><span class="s-lab">${over?"kcal over":"kcal left"}</span></span>${CHEV}
+      <span class="bar s-bar${over?" over":""}"><span style="width:${(frac*100).toFixed(1)}%"></span></span>
+      <span class="s-meta"><span>${kc(eaten)} eaten</span><span>${kc(p.kcal)} target</span></span>
+      <span class="s-pro"><span class="pl">Protein</span><span class="bar"><span style="width:${(pf*100).toFixed(1)}%"></span></span><span class="pv">${fmtN(Math.round(pro))} <small>/ ${fmtN(p.protein)} g</small></span></span>
+      <span class="sr">, nutrition details</span></button>`;
+  $("summary").firstElementChild.onclick=()=>{haptic();openNutrition(cur)};
 
   const wrap=$("meals");wrap.innerHTML="";
+  let any=false;
   for(const [m,label] of MEALS){
     const list=entries(cur,m);
+    if(!list.length)continue;
+    any=true;
     const sum=list.reduce((a,e)=>a+kcalOf(e),0);
     const h=el("div","shdr",`<h2 class="t">${label}</h2>`);
-    const more=el("button","x",`<span class="num">${list.length?kc(sum)+" kcal":""}</span>${DOTS}`);
-    more.type="button";more.setAttribute("aria-label",`${label} options${list.length?`, ${kc(sum)} kcal`:""}`);
+    const more=el("button","x",`<span class="num">${kc(sum)} kcal</span>${DOTS}`);
+    more.type="button";more.setAttribute("aria-label",`${label} options, ${kc(sum)} kcal`);
     more.onclick=()=>mealMenu(more,m,list);
     h.appendChild(more);
     const card=el("div","card");
@@ -3364,14 +4030,15 @@ function renderDiary(){
       b.type="button";
       card.appendChild(swipeRow(b,()=>editEntry(e),()=>{delEntry(cur,e.id);renderAll();hud("Deleted")}));
     }
-    const add=el("button","cell addrow",`${PLUS}<span class="cl">Add food</span>`);
-    add.type="button";add.onclick=()=>{haptic();openPicker({meal:m,k:cur,mode:"log"})};
-    card.appendChild(add);
     wrap.append(h,card);
+  }
+  if(!any){
+    const c=el("div","card");c.style.marginTop="10px";
+    c.appendChild(emptyState("mic",cur===todayKey()?"Nothing logged yet":"Nothing logged on this day","Tap Log food and say what you ate."));
+    wrap.appendChild(c);
   }
   const w=S.days[cur]&&S.days[cur].w;
   $("weightVal").innerHTML=live(w)?`${fmtN(w.kg,1)} kg`:`<span class="tintc">Add</span>`;
-  $("nutriVal").textContent=entries(cur).length?`${g1(tot[NI.fiber])} g fibre`:"";
 }
 /* A USDA entry tapped before the database has loaded would open on its logged
    snapshot, with fewer units. Wait for it briefly, once, then open anyway. */
@@ -3386,12 +4053,12 @@ function editEntry(e){
 }
 function copyEntries(fromK,toK,m){
   const list=entries(fromK,m);const t=now();
-  list.forEach((e,i)=>putEntry(toK,{m:e.m,name:e.name,ref:e.ref,n:e.n,g:e.g,q:e.q,u:e.u,c:t+i}));
+  list.forEach((e,i)=>putEntry(toK,Object.assign({m:e.m,c:t+i},amountOf(e))));
   return list.length;
 }
 function mealMenu(anchor,m,list){
   const y=shiftKey(cur,-1),yl=entries(y,m);
-  const items=[];
+  const items=[{label:`Add to ${MEAL_NAME[m].toLowerCase()}`,onSelect:()=>openPicker({meal:m,k:cur,mode:"log"})},{separator:true}];
   /* "Yesterday" only when the day shown is today; otherwise name the day. */
   if(yl.length)items.push({label:cur===todayKey()?`Copy yesterday’s ${MEAL_NAME[m].toLowerCase()}`:`Copy ${MEAL_NAME[m].toLowerCase()} from ${fmt(y,{weekday:"short",day:"numeric",month:"short",...yearIf(y)})}`,
     detail:`${yl.length} item${yl.length===1?"":"s"} · ${kc(yl.reduce((a,e)=>a+kcalOf(e),0))} kcal`,
@@ -3408,7 +4075,7 @@ function mealMenu(anchor,m,list){
       note:"Saved meals appear when you add food, and log in one tap."});
     if(!name)return;
     const id=uid();
-    S.meta.meals[id]={id,name,items:list.map(e=>({id:uid(),name:e.name,ref:e.ref,n:e.n,g:e.g,q:e.q,u:e.u})),t:now()};
+    S.meta.meals[id]={id,name,items:list.map(e=>Object.assign({id:uid()},amountOf(e))),t:now()};
     dirtyMeta();hud("Meal saved");
   }});
   if(list.length)items.push({separator:true},{label:"Delete all",destructive:true,onSelect:async()=>{
@@ -4098,6 +4765,8 @@ function showTab(t){
   const same=t===curTab;tabY[curTab]=scrollY;
   curTab=t;
   for(const k in TITLES)$("v-"+k).classList.toggle("hidden",k!==t);
+  /* Today wears the dock and the day's arrows. */
+  document.body.classList.toggle("tab-diary",t==="diary");
   document.querySelectorAll(".tabbar button").forEach(b=>{
     if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
   });
@@ -4109,6 +4778,7 @@ function renderAll(){
   if(document.body.classList.contains("gated"))return;
   const title=curTab==="diary"?dayTitle():TITLES[curTab];
   $("title").textContent=$("navTitle").textContent=title;
+  renderDock();
   if(curTab==="diary")renderDiary();
   if(curTab==="foods")renderFoods();
   if(curTab==="progress")renderProgress();
@@ -4136,7 +4806,15 @@ $("prevDay").addEventListener("click",()=>{haptic();cur=shiftKey(cur,-1);renderA
 $("nextDay").addEventListener("click",()=>{if(cur>=todayKey())return;haptic();cur=shiftKey(cur,1);renderAll()});
 $("dateBtn").addEventListener("click",async()=>{const k=await pickDate({value:cur,title:"Jump to a day"});if(k){cur=k;renderAll()}});
 $("weightRow").addEventListener("click",()=>openWeight(cur));
-$("nutriRow").addEventListener("click",()=>openNutrition(cur));
+/* The dock. The mic opens its sheet already listening: inside this tap is the
+   only time iOS lets the mic and audio start. */
+$("dkMic").addEventListener("click",()=>{haptic();openVoice({mode:"log",k:cur})});
+$("dkSearch").addEventListener("click",()=>{haptic();openPicker({meal:guessMeal(),k:cur,mode:"log"})});
+$("dkScan").addEventListener("click",()=>{haptic();const k=cur;
+  openScanner(code=>handleBarcode(code,item=>openAmount(item,{mode:"log",meal:guessMeal(),k,onDone:m=>hud(`Added to ${MEAL_NAME[m]}`)})))});
+$("dkCook").addEventListener("click",()=>{haptic();openDish()});
+$("dcOpen").addEventListener("click",()=>{haptic();openDish()});
+$("dcMic").addEventListener("click",()=>{haptic();openVoice({mode:"cook"})});
 
 /* The day can tick over while the app sits open; the other phone may have
    changed things too. */
