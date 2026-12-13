@@ -101,6 +101,11 @@ its own (WebKit bug 225298), so this is the only way a mic button can work
 there. A clip starts with the tap, stops on a second tap or a second and a
 half after you stop talking, is cut at 30 seconds, and the mic is let go of
 at once. Only Gemini can hear a recording; with Claude, typing still works.
+A clip with no words in it (the extractor fan, the tap, a pan) adds nothing:
+the app says "Didn't hear anything". The AI is told a recording may hold no
+words and thinks briefly before answering one, because without that it heard
+foods the dish suggested in a hum or a sizzling pan (butter in a butter
+chicken) about one time in five.
 
 What reaches the AI is the recording, the text or the photo, plus, so it can
 match them, the names of your recipes, your saved meals and the group's foods
@@ -113,18 +118,23 @@ Romanian are all expected, mixed or not.
 `supabase/functions/cal-ai/index.ts`, with the person's sync key. The function
 checks the key, counts the request in `cal_ai_usage` (`cal_ai_begin` in
 `supabase-setup.sql`), asks the AI for structured JSON, clamps every number to
-a sane range and replies. The AI is **Google Gemini** (`gemini-3.8-flash`) when
-a Gemini key is set, otherwise **Claude** (Haiku 5.5); both get the same
+a sane range and replies. The AI is **Google Gemini** (`gemini-3.5-flash-lite`)
+when a Gemini key is set, otherwise **Claude** (Haiku 5.5); both get the same
 prompts and the same reply checks. The AI key lives only in Supabase's secrets,
 never in this repository or the page. A whole request, database and AI
 together, is cut off at 27 seconds, so a slow one ends on the server before the
-app's own 36-second limit gives up on it.
+app's own 36-second limit gives up on it. On Gemini's free tier an answer
+takes about 2 to 10 seconds, depending on how busy Google is.
+
+Flash-Lite, not Flash, for speed: on the free tier `gemini-3.8-flash` sat in a
+queue for 20 to 70 seconds a request (December 2026), while Flash-Lite heard
+the same clips in 1 to 4 and listed the same items, units and grams.
 
 **What Google may do with it.** On Gemini's free tier, Google may use what is
 sent to improve its products, and people at Google may review it: the
-description or the photo, the recipe, saved-meal and food names that go with
-it, and the day, time and meal. While the server uses Gemini, the Describe and
-Read the label screens show a short note saying so. If the group would rather
+recording, the description or the photo, the recipe, saved-meal and food names
+that go with it, and the day, time and meal. While the server uses Gemini, the
+screens that send something show a short note saying so. If the group would rather
 not, turn on billing for the Gemini project (paid Gemini, under **Cost**):
 Google's pricing page says the paid tier is not used to improve its products.
 Or switch to Claude (below), which is paid too.
@@ -137,9 +147,13 @@ from then on, error or not, carries the new count (`used`, `limit`).
 Gemini's free tier has limits of its own on top. They apply per Google Cloud
 project, so everyone in the group shares one allowance through the one key;
 the daily ones reset at midnight Pacific time; and the current numbers are
-shown only in Google AI Studio, for your project. When `gemini-3.8-flash` says
-its allowance is used up, the function asks `gemini-3.5-flash-lite` once
-instead, which has a free allowance of its own. When both have used up their
+shown only in Google AI Studio, for your project. When `gemini-3.5-flash-lite`
+says its allowance is used up, or that it is overloaded (Google's "high
+demand", which came about one request in five on the free tier), the function
+asks `gemini-3.1-flash-lite` once instead, which has a free allowance of its
+own. A recording never goes to it: 3.1 Flash-Lite heard foods in kitchen noise
+in 9 of 15 tries, so an overloaded 3.5 Flash-Lite is asked again after a short
+pause instead, twice at most. When both have used up their
 allowance for the day, the app says "The free AI allowance is used up" and
 when it comes back, in the phone's own time (3:00 a.m. in Toronto, 1:00 a.m.
 in Calgary). A per-minute limit reads as "The AI is busy. Try again in a
@@ -149,17 +163,17 @@ moment." Every attempt still counts towards the person's 60 a day.
 - **Gemini, free tier: $0.** With no billing on the Google project nothing can
   be charged; when the allowance runs out, requests are refused until it
   resets.
-- **Paid Gemini: about $2–4 a month for the group** on 3.8 Flash at one or
-  two requests per person a day for ten people, about $1–2 on 3.5 Flash-Lite.
+- **Paid Gemini: about $1–2 a month for the group** on 3.5 Flash-Lite at one
+  or two requests per person a day for ten people, about $2–4 on 3.8 Flash.
   **Claude: under $1.** These rest on an estimate, not a measurement: a
   request taken as about 3,000 tokens in and 1,000 out (thinking included), a
-  little more for a photo. That is about 0.6¢ on Gemini 3.8 Flash ($0.75 /
-  $3.75 per million tokens in / out, the price through 2026-12-31), about a
-  third of a cent on 3.5 Flash-Lite ($0.30 / $2.50), and under a tenth of a
+  little more for a photo. That is about a third of a cent on 3.5 Flash-Lite
+  ($0.30 / $2.50 per million tokens in / out), about 0.6¢ on Gemini 3.8 Flash
+  ($0.75 / $3.75, the price through 2026-12-31), and under a tenth of a
   cent on Claude Haiku 5.5 ($0.10 / $0.50). Confirm them from the `usage` in
   the function log's line for each request after the first real ones.
 - **The ceiling.** The group cap of 600 requests a day bounds the bill: about
-  $3.60 a day on 3.8 Flash at the estimate above. Paid Gemini means turning on
+  $2 a day on 3.5 Flash-Lite at the estimate above, $3.60 on 3.8 Flash. Paid Gemini means turning on
   billing for the key's project in AI Studio ("Upgrade to Paid"), and it has
   no prepaid hard cap: a Google Cloud budget only sends alerts. With Claude,
   the prepaid credit below is a hard cap as well.
@@ -212,9 +226,11 @@ back to off by itself.
 The status check then says `"provider":"claude"`, and the app shows
 **On (Claude)**. Switching back is the same in reverse; no redeploy either way.
 
-**Optional secrets.** `GEMINI_MODEL` (default `gemini-3.8-flash`) and
-`GEMINI_FALLBACK_MODEL` (default `gemini-3.5-flash-lite`) change the Gemini
-models without editing the function.
+**Optional secrets.** `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) and
+`GEMINI_FALLBACK_MODEL` (default `gemini-3.1-flash-lite`) change the Gemini
+models without editing the function. Before choosing another, time it on the
+key and play it kitchen noise: a model that answers a hum with "100 grams of
+butter" logs food nobody ate.
 
 **Database keys.** The function finds its own key to the database; there is
 nothing to set. It tries the new secret keys (`SUPABASE_SECRET_KEYS`) first,

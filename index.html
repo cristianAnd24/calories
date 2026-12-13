@@ -3110,7 +3110,11 @@ function openVoice({mode="log",k,meal,onAdded}={}){
     if(gone||(err&&err.code==="cancelled"))return;
     if(!err&&!rows.length)err=aiErr("unreadable",{heard:j&&j.heard});
     if(err){
-      problem(err);
+      /* No words in a recording (a fan, a pan, the tap) is a quiet take, not a
+         failure to read: say it the way the recorder does. */
+      if(payload.audio&&err.code==="unreadable"&&!(typeof err.heard==="string"&&err.heard.trim())){
+        const [t,msg]=MIC_PROBLEM.quiet;say("idle",t,msg);
+      }else problem(err);
       if(err.code==="no_audio"){aiHears=false;showType(true)}
       /* What a recording was heard as says why nothing came of it. */
       const h=typeof err.heard==="string"?err.heard.trim():"";

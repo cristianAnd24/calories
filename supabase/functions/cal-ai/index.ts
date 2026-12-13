@@ -22,10 +22,12 @@
 //   ANTHROPIC_API_KEY   an Anthropic key: Claude, prepaid. Used when Gemini's isn't.
 //   AI_PROVIDER         "gemini" or "claude": which one, when both keys are set.
 //                       Ignored when that provider has no key.
-//   GEMINI_MODEL        optional, default gemini-3.8-flash.
-//   GEMINI_FALLBACK_MODEL optional, default gemini-3.5-flash-lite: asked once
-//                       when the first model says its allowance is used up (429);
-//                       it has a free allowance of its own.
+//   GEMINI_MODEL        optional, default gemini-3.5-flash-lite.
+//   GEMINI_FALLBACK_MODEL optional, default gemini-3.1-flash-lite: asked once
+//                       when the first model says its allowance is used up (429)
+//                       or that it is overloaded; it has a free allowance of its own.
+//                       Never for a recording, which only the first model hears
+//                       reliably: an overloaded one is asked again after a pause.
 // No key at all → every AI task answers 503 not_configured, before any usage
 // is counted, and the app says AI is off.
 // Provided by Supabase: SUPABASE_URL, and the keys used to reach the database,
@@ -51,8 +53,11 @@ import { ApiError, BlockedReason, FinishReason, GoogleGenAI, ThinkingLevel } fro
 import type { GenerateContentResponse, Part } from "npm:@google/genai@2.28.0";
 
 const CLAUDE_MODEL = "claude-haiku-5-5";
-const GEMINI_MODEL = "gemini-3.8-flash";
-const GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite";
+// Flash-Lite, for speed: on the free tier the bigger Flash models sat in a
+// queue for 20 to 70 s a request (gemini-3.8-flash, 2026-12-13), while these
+// hear a spoken ingredient and answer in 1 to 4 s, with the same items.
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_FALLBACK_MODEL = "gemini-3.1-flash-lite";
 // Thinking counts toward the output limit on both providers, and only what is
 // produced is billed, so this is headroom for a 30-item answer, not a cost.
 const MAX_TOKENS = 8192;
@@ -61,6 +66,7 @@ const DB_TIMEOUT_MS = 5_000; // per database call, within the budget
 const MIN_AI_MS = 8_000; // less than this left before counting → busy, not counted
 const MIN_FALLBACK_MS = 5_000; // the fallback model is only worth asking with this much left
 const MIN_RETRY_MS = 12_000; // likewise a retry after an overload or a dropped connection
+const MAX_RETRIES = 2; // of those, per request
 const MAX_TEXT = 2000;
 const MAX_IMAGE = 2_500_000; // base64 characters
 const MAX_AUDIO = 1_800_000; // base64 characters: about 40 s of the app's 16 kHz mono WAV
@@ -636,9 +642,9 @@ const LANGUAGE =
   `The person usually speaks to the app: either you get a recording of them, or they dictated with the iPhone keyboard's microphone and you get the text. Any language: English, French or Romanian are all likely (the group lives in Canada), sometimes mixed in one sentence, sometimes without accents or diacritics. Dictation mishears words, and a kitchen is noisy; read it the way a friend would ("doua oua" is "două ouă", two eggs; "to hundred grams" is 200 grams).`;
 
 const HEARD = `heard
-- When you get a recording: what they said, word for word, in the language they spoke, on one line, with numbers as digits ("200 grams of cream and 2 tablespoons of olive oil"). This is shown to them, so they can see what you understood.
-- When they typed, "".
-- A recording with no speech in it: heard "", no items, and say in note that you heard nothing.`;
+- When you get a recording: the words you actually hear in it, word for word, in the language they spoke, on one line, with numbers as digits ("200 grams of cream and 2 tablespoons of olive oil"). This is shown to them, so they can see what you understood.
+- Only words you can really hear. A kitchen is loud: a recording may hold no words at all, only a fan or extractor hum, running water, sizzling, clatter, a beep, music or silence. Then heard is "", there are no items, and note is "". Never guess what they might have said: a food in <dish>, <in_the_dish> or <own_foods> is never an item unless you hear them say it.
+- When they typed, "".`;
 
 const SYSTEM: Record<Exclude<Task, "status">, string> = {
   log: `${ABOUT}
@@ -814,11 +820,13 @@ function contextBlock(task: Task, c: Context): string {
 // What they said to each spoken task: in its tag when typed; a recording
 // arrives as its own part, before these words.
 const SAID_TAG: Record<Spoken, string> = { log: "said", cook: "added", recipe: "recipe", meal: "saved_meal" };
+// Worded so as not to promise speech: told "the recording is me saying…", a
+// model hears a food in a tone or a sizzling pan (seen with Flash-Lite).
 const HEARD_ASK: Record<Spoken, string> = {
-  log: "The recording is me saying what I ate or drank.",
-  cook: "The recording is me saying what I just put into the dish.",
-  recipe: "The recording is me describing a recipe.",
-  meal: "The recording is me describing a saved meal.",
+  log: "The recording is what my phone's microphone picked up. If I said what I ate or drank, list it.",
+  cook: "The recording is what my phone's microphone picked up. If I said what I just put into the dish, list it.",
+  recipe: "The recording is what my phone's microphone picked up. If I described a recipe, list its ingredients.",
+  meal: "The recording is what my phone's microphone picked up. If I described a saved meal, list its foods.",
 };
 
 function userText(task: Exclude<Task, "status">, input: Input): string {
@@ -1077,8 +1085,12 @@ const GEMINI_REFUSED = new Set<string>([
   FinishReason.IMAGE_RECITATION,
 ]);
 
-/** Gemini 3 takes a thinking level: Flash's lowest is LOW, Flash-Lite has MINIMAL. */
-const thinkingFor = (model: string) => (/flash-lite/i.test(model) ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW);
+/** Gemini 3 takes a thinking level: Flash's lowest is LOW, Flash-Lite has MINIMAL.
+ *  A recording gets LOW on Flash-Lite too. With no thought, both heard foods
+ *  the dish suggested in a hum, a tone or a sizzling pan (2026-12-13: 3.5 in
+ *  1 of 28 noise clips, 3.1 in 6 of 14); with LOW, 3.5 in none of 36. */
+const thinkingFor = (model: string, audio: boolean) =>
+  /flash-lite/i.test(model) && !audio ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW;
 
 async function askGemini(
   apiKey: string,
@@ -1099,7 +1111,10 @@ async function askGemini(
     },
   });
   const primary = (Deno.env.get("GEMINI_MODEL") || "").trim() || GEMINI_MODEL;
-  const fallback = (Deno.env.get("GEMINI_FALLBACK_MODEL") || "").trim() || GEMINI_FALLBACK_MODEL;
+  // A recording never goes to the fallback: 3.1 Flash-Lite heard a food the
+  // dish suggested in 9 of 15 kitchen-noise clips, even thinking (2026-12-13).
+  // It reads typing and photos well enough to stand in for those.
+  const fallback = input.audio ? primary : (Deno.env.get("GEMINI_FALLBACK_MODEL") || "").trim() || GEMINI_FALLBACK_MODEL;
 
   const send = async (model: string): Promise<GenerateContentResponse> => {
     const ctl = new AbortController();
@@ -1112,7 +1127,7 @@ async function askGemini(
           systemInstruction: SYSTEM[task],
           responseMimeType: "application/json",
           responseJsonSchema: GEMINI_SCHEMAS[task],
-          thinkingConfig: { thinkingLevel: thinkingFor(model) },
+          thinkingConfig: { thinkingLevel: thinkingFor(model, !!input.audio) },
           maxOutputTokens: MAX_TOKENS,
           abortSignal: ctl.signal,
         },
@@ -1125,8 +1140,11 @@ async function askGemini(
   };
 
   let model = primary;
-  let first429: unknown = null; // the primary's 429, once it has sent us to the fallback
-  let retried = false;
+  // Why the request left the primary for the fallback, if it did; what the
+  // fallback then says is read against it.
+  let first429: unknown = null; // its allowance is used up
+  let overload: unknown = null; // it is overloaded, or the connection dropped
+  let retries = 0;
   let res: GenerateContentResponse | null = null;
   while (!res) {
     log.model = model;
@@ -1134,16 +1152,35 @@ async function askGemini(
       res = await send(model);
     } catch (e) {
       const left = deadline - Date.now();
-      if (exhausted(e) && !first429 && fallback !== model && left >= MIN_FALLBACK_MS) {
+      const canSwitch = !first429 && !overload && fallback !== model;
+      if (exhausted(e) && canSwitch && left >= MIN_FALLBACK_MS) {
         console.error(JSON.stringify({ fn: "cal-ai", gemini: 429, model, next: fallback, daily: dailyQuota(e) }));
         first429 = e;
         model = fallback;
         continue;
       }
-      if (geminiTransient(e) && !retried && left >= MIN_RETRY_MS) {
-        retried = true;
-        await sleep(800);
+      // Again, twice at most. Google's "high demand" 503 is per model, came in
+      // about one request in five on the free tier and sometimes twice in a
+      // row (2026-12-13), so the first retry goes to the fallback when there
+      // is one; otherwise, and after that, the same model after a pause.
+      if (geminiTransient(e) && retries < MAX_RETRIES && left >= MIN_RETRY_MS) {
+        retries++;
+        const next = canSwitch ? fallback : model;
+        console.error(JSON.stringify({ fn: "cal-ai", gemini: e instanceof ApiError ? e.status : "network", model, next }));
+        if (canSwitch) {
+          overload = e;
+          model = fallback;
+        } else {
+          await sleep(700 * retries);
+        }
         continue;
+      }
+      // The primary is only overloaded: unless the fallback refused the key or
+      // the project, which the primary shares, the answer is "busy, try again",
+      // never a used-up allowance or AI turned off on the fallback's account.
+      if (overload && !accountFault(e)) {
+        geminiError(e, task, model); // logged with its model; the reply is the primary's
+        throw geminiError(overload, task, primary);
       }
       if (first429) {
         // Out of allowance on both: gone till midnight only if both are per-day quotas.
